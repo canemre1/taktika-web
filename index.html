@@ -4,67 +4,148 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Taktika — Yapay Zeka Futbol Analiz & Canlı Skor</title>
+  <meta name="description" content="Süper Lig, 5 Büyük Lig ve alt liglerde canlı skor, yeşil saha İlk 11 & oyuncu reytingleri, Dixon-Coles xG motoru ve Taktika AI maç analizi." />
   <link rel="icon" type="image/png" href="icon.png" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    html { scroll-behavior: smooth; }
     body { background: #0C0E12; color: #F3F4F6; line-height: 1.6; }
     a { color: #3B82F6; text-decoration: none; }
-    .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+
+    /* HEADER */
     header {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 20px 0; border-bottom: 1px solid #232833;
+      padding: 18px 0; border-bottom: 1px solid #232833;
+      position: sticky; top: 0; background: rgba(12, 14, 18, 0.9);
+      backdrop-filter: blur(10px); z-index: 20;
     }
-    .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; }
-    .brand img { width: 38px; height: 38px; border-radius: 10px; }
-    .nav-links { display: flex; gap: 18px; font-size: 14px; font-weight: 600; }
-    .nav-links a { color: #9CA3AF; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 20px; font-weight: 900; color: #FFFFFF; }
+    .brand img { width: 36px; height: 36px; border-radius: 10px; }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 13.5px; font-weight: 600; }
+    .nav-links a { color: #9CA3AF; transition: 0.15s; }
     .nav-links a:hover { color: #FFFFFF; }
-    .hero { text-align: center; padding: 72px 0 56px; }
-    .badge {
-      display: inline-block; background: rgba(59, 130, 246, 0.14);
-      border: 1px solid rgba(59, 130, 246, 0.4); color: #60A5FA;
-      padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 800;
-      letter-spacing: 0.4px; margin-bottom: 18px;
+    .nav-x {
+      background: #15181F; border: 1px solid #232833; color: #FFFFFF !important;
+      padding: 6px 12px; border-radius: 8px; font-weight: 700;
     }
-    h1 { font-size: clamp(32px, 5vw, 48px); font-weight: 900; line-height: 1.15; margin-bottom: 16px; }
+    .nav-x:hover { border-color: #3B82F6; }
+
+    /* HERO SPLIT */
+    .hero {
+      display: grid; grid-template-columns: 1.15fr 0.85fr;
+      gap: 36px; align-items: center; padding: 56px 0 48px;
+    }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; text-align: center; padding: 36px 0; }
+      .nav-links a:not(.nav-x) { display: none; }
+      .waitlist-form { justify-content: center; }
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.4); color: #60A5FA;
+      padding: 5px 13px; border-radius: 99px; font-size: 11.5px; font-weight: 800;
+      letter-spacing: 0.4px; margin-bottom: 16px;
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #22C55E; display: inline-block; }
+    h1 { font-size: clamp(32px, 4.6vw, 48px); font-weight: 900; line-height: 1.12; margin-bottom: 16px; }
     h1 span { color: #3B82F6; }
-    .hero p { max-width: 620px; margin: 0 auto 28px; color: #9CA3AF; font-size: 16px; }
-    .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .hero-desc { color: #9CA3AF; font-size: 15.5px; margin-bottom: 24px; max-width: 540px; }
+
+    /* NETLIFY WAITLIST FORM */
+    .waitlist-box {
+      background: #15181F; border: 1px solid #232833; border-radius: 14px;
+      padding: 16px; margin-bottom: 18px;
+    }
+    .waitlist-title { font-size: 13px; font-weight: 800; color: #FFFFFF; margin-bottom: 4px; }
+    .waitlist-sub { font-size: 12px; color: #9CA3AF; margin-bottom: 12px; }
+    .waitlist-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .waitlist-form input[type="email"] {
+      flex: 1; min-width: 200px; background: #0C0E12; border: 1px solid #2B313F;
+      color: #FFFFFF; padding: 11px 14px; border-radius: 10px; font-size: 13.5px; outline: none;
+    }
+    .waitlist-form input[type="email"]:focus { border-color: #3B82F6; }
     .btn {
-      padding: 13px 24px; border-radius: 12px; font-size: 15px; font-weight: 800;
-      display: inline-flex; align-items: center; gap: 8px; transition: 0.15s;
+      padding: 11px 20px; border-radius: 10px; font-size: 13.5px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: none; cursor: pointer; transition: 0.15s;
     }
     .btn-primary { background: #2563EB; color: #FFFFFF; }
     .btn-primary:hover { background: #3B82F6; }
     .btn-secondary { background: #15181F; color: #F3F4F6; border: 1px solid #232833; }
     .btn-secondary:hover { border-color: #3B82F6; }
-    .grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px; margin: 24px 0 64px;
+    .form-msg { font-size: 12px; color: #22C55E; margin-top: 8px; display: none; font-weight: 700; }
+
+    /* PHONE MOCKUP */
+    .phone {
+      background: #11141B; border: 2px solid #262C38; border-radius: 28px;
+      padding: 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      max-width: 360px; margin: 0 auto; width: 100%;
     }
-    .card {
-      background: #15181F; border: 1px solid #232833; border-radius: 16px;
-      padding: 22px;
+    .phone-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #232833;
     }
-    .card h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; color: #FFFFFF; }
-    .card p { font-size: 13.5px; color: #9CA3AF; }
-    .section-title { text-align: center; font-size: 26px; font-weight: 900; margin-bottom: 10px; }
+    .phone-brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
+    .phone-brand img { width: 22px; height: 22px; border-radius: 6px; }
+    .phone-pill {
+      font-size: 10.5px; font-weight: 800; color: #60A5FA;
+      background: rgba(59, 130, 246, 0.16); padding: 3px 8px; border-radius: 6px;
+    }
+    .match-item {
+      background: #161A22; border: 1px solid #232833; border-radius: 12px;
+      padding: 10px 12px; margin-bottom: 8px;
+    }
+    .match-league { font-size: 10px; font-weight: 800; color: #60A5FA; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .match-row { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700; gap: 6px; }
+    .match-team { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .match-team.right { text-align: right; }
+    .match-score {
+      background: rgba(59, 130, 246, 0.16); color: #FFFFFF;
+      padding: 3px 9px; border-radius: 7px; font-size: 12px; font-weight: 900; min-width: 54px; text-align: center;
+    }
+    .match-score.live { background: rgba(34, 197, 94, 0.2); color: #4ADE80; }
+    .phone-footer {
+      margin-top: 10px; padding: 10px; border-radius: 10px;
+      background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.35);
+      text-align: center; font-size: 11px; font-weight: 700; color: #93C5FD;
+    }
+
+    /* SECTIONS */
+    section.block { padding: 42px 0; }
+    .section-title { text-align: center; font-size: 26px; font-weight: 900; margin-bottom: 8px; }
     .section-sub { text-align: center; color: #9CA3AF; font-size: 14px; margin-bottom: 28px; }
-    .pricing {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px; margin-bottom: 64px;
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+    .card {
+      background: #15181F; border: 1px solid #232833; border-radius: 16px; padding: 22px;
     }
+    .card h3 { font-size: 15.5px; font-weight: 800; margin-bottom: 7px; color: #FFFFFF; }
+    .card p { font-size: 13.5px; color: #9CA3AF; }
+
+    /* PRICING */
+    .pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
     .price-card {
-      background: #15181F; border: 1px solid #232833; border-radius: 16px;
-      padding: 24px; display: flex; flex-direction: column;
+      background: #15181F; border: 1px solid #232833; border-radius: 16px; padding: 24px;
     }
     .price-card.featured { border-color: #3B82F6; background: linear-gradient(180deg, #131D31 0%, #15181F 100%); }
-    .price-tag { font-size: 30px; font-weight: 900; color: #3B82F6; margin: 8px 0 14px; }
-    .price-tag span { font-size: 13px; color: #9CA3AF; font-weight: 600; }
+    .price-tag { font-size: 28px; font-weight: 900; color: #3B82F6; margin: 8px 0 14px; }
+    .price-tag span { font-size: 12.5px; color: #9CA3AF; font-weight: 600; }
     .price-card ul { list-style: none; color: #D1D5DB; font-size: 13.5px; display: flex; flex-direction: column; gap: 8px; }
+
+    /* FAQ */
+    .faq-list { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    details {
+      background: #15181F; border: 1px solid #232833; border-radius: 12px; padding: 14px 16px;
+    }
+    summary { font-size: 14px; font-weight: 800; color: #FFFFFF; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    summary::after { content: "+"; color: #3B82F6; font-size: 18px; font-weight: 900; }
+    details[open] summary::after { content: "−"; }
+    details p { margin-top: 10px; font-size: 13.5px; color: #9CA3AF; }
+
     footer {
       border-top: 1px solid #232833; padding: 28px 0 40px; text-align: center;
-      color: #6B7280; font-size: 12.5px;
+      color: #6B7280; font-size: 12.5px; margin-top: 24px;
     }
     footer .links { margin-bottom: 10px; display: flex; justify-content: center; gap: 18px; }
   </style>
@@ -72,62 +153,119 @@
 <body>
   <div class="container">
     <header>
-      <div class="brand">
+      <a class="brand" href="#">
         <img src="icon.png" alt="Taktika Logo" />
         <span>Taktika</span>
-      </div>
+      </a>
       <nav class="nav-links">
         <a href="#ozellikler">Özellikler</a>
         <a href="#planlar">Planlar</a>
-        <a href="privacy.html">Gizlilik Politikası</a>
+        <a href="#sss">SSS</a>
+        <a href="privacy.html">Gizlilik</a>
+        <a class="nav-x" href="https://x.com/taktikaapp" target="_blank">𝕏 @taktikaapp</a>
       </nav>
     </header>
 
     <section class="hero">
-      <div class="badge">YAPAY ZEKA FUTBOL ANALİZ ASİSTANI</div>
-      <h1>Futbolu Sadece İzleme,<br /><span>Veriyle Oku.</span></h1>
-      <p>
-        Süper Lig, 5 Büyük Lig ve tüm alt liglerde canlı skor, yeşil saha İlk 11 & oyuncu reytingleri,
-        öz-kalibrasyonlu Dixon-Coles xG motoru ve Taktika AI maç analizi tek uygulamada.
-      </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="https://x.com" target="_blank">𝕏 Erken Erişim & Günlük Raporlar</a>
-        <a class="btn btn-secondary" href="#ozellikler">Özellikleri İncele</a>
+      <div>
+        <div class="badge"><span class="live-dot"></span> YAPAY ZEKA FUTBOL ANALİZ ASİSTANI</div>
+        <h1>Futbolu Sadece İzleme,<br /><span>Veriyle Oku.</span></h1>
+        <p class="hero-desc">
+          Süper Lig, 5 Büyük Lig ve tüm alt liglerde canlı skor, yeşil saha İlk 11 & oyuncu reytingleri,
+          öz-kalibrasyonlu Dixon-Coles xG motoru ve Taktika AI maç analizi tek uygulamada.
+        </p>
+
+        <!-- ÜCRETSİZ NETLIFY FORMS ERKEN ERİŞİM KAYIT KUTUSU -->
+        <div class="waitlist-box">
+          <div class="waitlist-title">🎁 Erken Erişim Listesine Katıl (İlk 100 Kişiye 1 Ay Plus Hediye!)</div>
+          <div class="waitlist-sub">Google Play'de yayına girdiğimiz an ilk senin haberin olsun.</div>
+          <form class="waitlist-form" name="taktika-waitlist" method="POST" data-netlify="true" id="waitlistForm">
+            <input type="hidden" name="form-name" value="taktika-waitlist" />
+            <input type="email" name="email" placeholder="E-posta adresin..." required />
+            <button type="submit" class="btn btn-primary">Kayıt Ol</button>
+          </form>
+          <div id="formMsg" class="form-msg">✓ Harika! Erken erişim listesine eklendin.</div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn btn-secondary" href="https://x.com/taktikaapp" target="_blank">𝕏 Günlük Taktika AI Raporları</a>
+          <a class="btn btn-secondary" href="#ozellikler">Özellikleri Gör</a>
+        </div>
+      </div>
+
+      <!-- CANLI VERİ ÇEKEN TELEFON ÖNİZLEMESİ -->
+      <div class="phone">
+        <div class="phone-top">
+          <div class="phone-brand">
+            <img src="icon.png" alt="Taktika" />
+            <span>Taktika Bülten</span>
+          </div>
+          <span class="phone-pill" id="livePill">CANLI VERİ</span>
+        </div>
+        <div id="liveMatchesBox">
+          <div class="match-item">
+            <div class="match-league"><span>Süper Lig</span><span>MAÇ SONU</span></div>
+            <div class="match-row">
+              <span class="match-team">Galatasaray</span>
+              <span class="match-score">3 - 2</span>
+              <span class="match-team right">Ç. Rizespor</span>
+            </div>
+          </div>
+          <div class="match-item">
+            <div class="match-league"><span>Premier Lig</span><span>TAKTİKA AI</span></div>
+            <div class="match-row">
+              <span class="match-team">Arsenal</span>
+              <span class="match-score live">2.5 Üst</span>
+              <span class="match-team right">Chelsea</span>
+            </div>
+          </div>
+          <div class="match-item">
+            <div class="match-league"><span>Şampiyonlar Ligi</span><span>TAKTİKA AI</span></div>
+            <div class="match-row">
+              <span class="match-team">Real Madrid</span>
+              <span class="match-score live">9.5 Korner</span>
+              <span class="match-team right">Bayern</span>
+            </div>
+          </div>
+        </div>
+        <div class="phone-footer">
+          ✦ Taktika AI • Gol, Taraf, Korner & Kart Öz-Kalibrasyon Motoru
+        </div>
       </div>
     </section>
 
-    <section id="ozellikler">
+    <section id="ozellikler" class="block">
       <h2 class="section-title">Neden Taktika?</h2>
-      <p class="section-sub">Gerçek spor medyası sadeliği, gelişmiş istatistik motoruyla buluştu.</p>
+      <p class="section-sub">Gerçek spor medyası sadeliği, kendi kendine öğrenen istatistik motoruyla buluştu.</p>
       <div class="grid">
         <div class="card">
           <h3>⚽ Canlı Skor & Canlı Puan Durumu</h3>
-          <p>Süper Lig, TFF 1. Lig, 5 Büyük Lig ve alt liglerde anlık skor, dakika ve maça göre +3/+1 canlı puan tablosu.</p>
+          <p>Süper Lig, TFF 1. Lig, 5 Büyük Lig ve alt liglerde anlık skor, 7 günlük takvim ve maça göre +3/+1 canlı puan tablosu.</p>
         </div>
         <div class="card">
           <h3>🏟️ Saha Dizilişi & Oyuncu Reytingleri</h3>
           <p>Yeşil saha üzerinde İlk 11, 10 üzerinden maç reytingi, Maçın Adamı ve oyuncuya özel maç istatistik kartları.</p>
         </div>
         <div class="card">
-          <h3>🧠 Öz-Kalibrasyonlu Taktika AI</h3>
-          <p>Biten maçlardan gol, taraf, korner ve kart öğrenebilen Dixon-Coles motoru + maça özel yapay zeka soru-cevap.</p>
+          <h3>🧠 Kendi Kendinden Öğrenen Motor</h3>
+          <p>Biten maçların gerçek skor, korner ve kartlarından otomatik öğrenen Dixon-Coles motoru + Taktika AI soru-cevap.</p>
         </div>
         <div class="card">
           <h3>🎮 Oyna & %50 İndirim Kazan</h3>
           <p>Günlük futbol bilgi testi, stadyum/kupa düellosu ve maç tahmin oyunuyla TaktikaPuan topla, Pro'yu yarı fiyatına kap.</p>
         </div>
         <div class="card">
-          <h3>🎯 Fırsat Radarı & AI Kupon</h3>
-          <p>2.5/3.5 Gol, 9.5 Korner, 3.5 Kart, KG ve MS 1/X/2 için en yüksek güvenli maçları tek tıkla listele.</p>
+          <h3>🎯 Fırsat Radarı & AI Analiz Kombini</h3>
+          <p>2.5/3.5 Gol, 9.5 Korner, 3.5 Kart, KG ve MS 1/X/2 için en yüksek güvenli maçları ve oyuncu tahminlerini tek tıkla gör.</p>
         </div>
         <div class="card">
-          <h3>🔔 Favori Maç & Gol Bildirimleri</h3>
+          <h3>🔔 Anlık Üst Çubuk Gol Bildirimleri</h3>
           <p>Favori takımını, maçını ve futbolcunu yıldızla; gol anında telefonun üst bildirim çubuğundan anında haberin olsun.</p>
         </div>
       </div>
     </section>
 
-    <section id="planlar">
+    <section id="planlar" class="block">
       <h2 class="section-title">Şeffaf & Erişilebilir Planlar</h2>
       <p class="section-sub">Oyun ve tahmin puanlarınla tüm planlarda %50'ye varan ek indirim kazanabilirsin.</p>
       <div class="pricing">
@@ -164,14 +302,94 @@
       </div>
     </section>
 
+    <section id="sss" class="block">
+      <h2 class="section-title">Sıkça Sorulan Sorular</h2>
+      <p class="section-sub">Taktika hakkında en çok merak edilenler.</p>
+      <div class="faq-list">
+        <details open>
+          <summary>Taktika tamamen ücretsiz kullanılabilir mi?</summary>
+          <p>Evet! Tüm liglerde canlı skor, puan durumu, yeşil saha İlk 11, oyuncu kariyeri, günlük 3 Taktika AI analizi, 2 AI Kupon ve futbol oyunları tamamen ücretsizdir.</p>
+        </details>
+        <details>
+          <summary>Oyun oynayarak %50 indirim nasıl kazanılır?</summary>
+          <p>Uygulamadaki günlük Futbol Bilgi Testi, Düello, Maç Tahmin Oyunu ve arkadaş davetleriyle TaktikaPuan biriktirirsin. 250p'de %15, 500p'de %30 ve 1.000p'de Plus veya Pro üyelikte anında %50 indirim açılır!</p>
+        </details>
+        <details>
+          <summary>Taktika bir bahis uygulaması mıdır?</summary>
+          <p>Hayır. Taktika kesinlikle bahis oynatmaz ve kesin kazanç vaat etmez. Yalnızca spor istatistikleri, canlı skor ve yapay zeka destekli maç analizi sunan bir bilgilendirme platformudur (+18).</p>
+        </details>
+        <details>
+          <summary>Google Play'de ne zaman yayınlanacak?</summary>
+          <p>Son test ve optimizasyon aşamasındayız. Yukarıdaki erken erişim listesine e-postanı bırakarak veya X'te @taktikaapp hesabını takip ederek ilk yayın gününde 1 Ay Ücretsiz Plus fırsatından yararlanabilirsin.</p>
+        </details>
+      </div>
+    </section>
+
     <footer>
       <div class="links">
         <a href="privacy.html">Gizlilik Politikası</a>
-        <a href="https://x.com" target="_blank">X (Twitter)</a>
+        <a href="https://x.com/taktikaapp" target="_blank">𝕏 @taktikaapp</a>
       </div>
       <p>18+ | Taktika bir yapay zeka destekli spor istatistik ve maç analiz platformudur; kesin kazanç vaat etmez.</p>
       <p style="margin-top:6px;">© 2026 Taktika. Tüm hakları saklıdır.</p>
     </footer>
   </div>
+
+  <script>
+    // Canlı Taktika sunucusundan bugünün öne çıkan 3 maçını gerçek zamanlı yükle!
+    async function loadLivePreview() {
+      try {
+        const res = await fetch("https://yesil-oran-backend.onrender.com/matches");
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = (data.matches || []).slice(0, 3);
+        if (!list.length) return;
+
+        const box = document.getElementById("liveMatchesBox");
+        const pill = document.getElementById("livePill");
+        pill.textContent = `${data.count || list.length} CANLI MAÇ`;
+
+        box.innerHTML = list.map((m) => {
+          const isLive = m.status === "LIVE";
+          const isFt = m.status === "FT";
+          const scoreText = (isLive || isFt) && m.homeScore != null
+            ? `${m.homeScore} - ${m.awayScore}`
+            : (m.matchTime || "").split(" ").pop();
+          const rightLbl = isLive ? (m.liveClock || "CANLI") : (isFt ? "MS" : (m.matchTime || ""));
+          return `
+            <div class="match-item">
+              <div class="match-league"><span>${m.league}</span><span>${rightLbl}</span></div>
+              <div class="match-row">
+                <span class="match-team">${m.homeTeam.name}</span>
+                <span class="match-score ${isLive ? "live" : ""}">${scoreText}</span>
+                <span class="match-team right">${m.awayTeam.name}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+      } catch (_) {}
+    }
+    loadLivePreview();
+
+    // Erken erişim formu AJAX gönderimi (sayfa yenilenmeden teşekkür mesajı)
+    const form = document.getElementById("waitlistForm");
+    if (form) {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const formData = new FormData(form);
+        try {
+          await fetch("/", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams(formData).toString(),
+          });
+          document.getElementById("formMsg").style.display = "block";
+          form.reset();
+        } catch (_) {
+          form.submit();
+        }
+      });
+    }
+  </script>
 </body>
 </html>
