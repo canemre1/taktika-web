@@ -148,6 +148,106 @@
       color: #6B7280; font-size: 12.5px; margin-top: 24px;
     }
     footer .links { margin-bottom: 10px; display: flex; justify-content: center; gap: 18px; }
+
+    /* INTERACTIVE TOOLS (SIMULATOR + LINEUP BUILDER) */
+    .tool-box {
+      background: #15181F; border: 1px solid #232833; border-radius: 18px;
+      padding: 22px; box-shadow: 0 14px 40px rgba(0,0,0,0.35);
+    }
+    .tool-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+    .tool-select {
+      flex: 1; min-width: 210px; background: #0C0E12; border: 1px solid #2B313F;
+      color: #FFFFFF; padding: 11px 13px; border-radius: 10px; font-size: 13.5px; font-weight: 700; outline: none;
+    }
+    .tool-select:focus { border-color: #3B82F6; }
+    .sim-board {
+      background: linear-gradient(135deg, #121A2C 0%, #15181F 100%);
+      border: 1px solid rgba(59,130,246,0.42); border-radius: 16px;
+      padding: 20px; text-align: center;
+    }
+    .sim-score-row {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin: 14px 0;
+    }
+    .sim-team { font-size: clamp(14px, 2.5vw, 19px); font-weight: 900; color: #FFFFFF; }
+    .sim-score {
+      font-size: clamp(32px, 5vw, 44px); font-weight: 900; letter-spacing: 3px;
+      color: #FFFFFF; background: rgba(59,130,246,0.18); border: 1px solid rgba(59,130,246,0.45);
+      padding: 6px 20px; border-radius: 14px;
+    }
+    .sim-goals { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0; }
+    .sim-goal-chip {
+      background: #0C0E12; border: 1px solid #2B313F; color: #E5E7EB;
+      padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    }
+    .sim-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .sim-metric {
+      background: rgba(12,14,18,0.7); border: 1px solid #232833; border-radius: 10px; padding: 10px;
+    }
+    .sim-metric small { display: block; font-size: 10.5px; color: #9CA3AF; }
+    .sim-metric strong { font-size: 14px; color: #FFFFFF; }
+
+    /* LINEUP BUILDER PITCH */
+    .lineup-layout { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; align-items: start; }
+    @media (max-width: 820px) { .lineup-layout { grid-template-columns: 1fr; } }
+    .pitch-wrap {
+      position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 540px;
+      background: repeating-linear-gradient(
+        180deg, #166534 0px, #166534 44px, #15803D 44px, #15803D 88px
+      );
+      border: 2px solid rgba(255,255,255,0.55); border-radius: 16px; overflow: hidden;
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.35);
+    }
+    .pitch-line-mid {
+      position: absolute; top: 50%; left: 0; right: 0; height: 2px; background: rgba(255,255,255,0.45);
+    }
+    .pitch-circle {
+      position: absolute; top: 50%; left: 50%; width: 92px; height: 92px;
+      transform: translate(-50%, -50%); border: 2px solid rgba(255,255,255,0.45); border-radius: 50%;
+    }
+    .pitch-box-top {
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 54%; height: 15%; border: 2px solid rgba(255,255,255,0.45); border-top: none;
+    }
+    .pitch-box-bot {
+      position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 54%; height: 15%; border: 2px solid rgba(255,255,255,0.45); border-bottom: none;
+    }
+    .pitch-node {
+      position: absolute; transform: translate(-50%, -50%);
+      display: flex; flex-direction: column; align-items: center; cursor: pointer;
+      transition: transform 0.15s; z-index: 4; width: 78px;
+    }
+    .pitch-node:hover { transform: translate(-50%, -50%) scale(1.08); }
+    .pitch-jersey {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: #2563EB; border: 2.5px solid #FFFFFF; color: #FFFFFF;
+      font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    }
+    .pitch-node.selected .pitch-jersey { background: #F59E0B; border-color: #FEF08A; transform: scale(1.1); }
+    .pitch-node.gk .pitch-jersey { background: #0F172A; border-color: #60A5FA; }
+    .pitch-name {
+      margin-top: 4px; background: rgba(12,14,18,0.88); color: #FFFFFF;
+      padding: 2px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 800;
+      max-width: 78px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .roster-panel {
+      background: #0C0E12; border: 1px solid #232833; border-radius: 14px;
+      padding: 14px; max-height: 540px; display: flex; flex-direction: column;
+    }
+    .roster-list { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+    .roster-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #15181F; border: 1px solid #232833; border-radius: 10px;
+      padding: 8px 10px; cursor: pointer; transition: 0.12s;
+    }
+    .roster-item:hover { border-color: #3B82F6; background: #1A202D; }
+    .roster-item.in-xi { opacity: 0.55; border-color: rgba(34,197,94,0.4); }
+    .roster-pos {
+      font-size: 10px; font-weight: 800; color: #60A5FA;
+      background: rgba(59,130,246,0.16); padding: 2px 7px; border-radius: 6px;
+    }
   </style>
 </head>
 <body>
@@ -158,10 +258,10 @@
         <span>Taktika</span>
       </a>
       <nav class="nav-links">
-        <a href="#kuponlar">Günün Kuponları</a>
-        <a href="#ozellikler">Özellikler</a>
+        <a href="#simulator">Simülatör</a>
+        <a href="#kadro">Kadro Kur</a>
+        <a href="#kuponlar">Kuponlar</a>
         <a href="#planlar">Planlar</a>
-        <a href="#sss">SSS</a>
         <a href="privacy.html">Gizlilik</a>
         <a class="nav-x" href="https://x.com/taktikaapp" target="_blank">𝕏 @taktikaapp</a>
       </nav>
@@ -189,8 +289,9 @@
         </div>
 
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <a class="btn btn-primary" href="#kuponlar">🎯 Günün 3 AI Kuponunu Gör</a>
-          <a class="btn btn-secondary" href="https://x.com/taktikaapp" target="_blank">𝕏 Günlük Raporlar</a>
+          <a class="btn btn-primary" href="#simulator">⚡ Maç Simüle Et</a>
+          <a class="btn btn-secondary" href="#kadro">🏟️ Güncel Kadro Kur</a>
+          <a class="btn btn-secondary" href="#kuponlar">🎯 Günün Kuponları</a>
         </div>
       </div>
 
@@ -231,6 +332,117 @@
         </div>
         <div class="phone-footer">
           ✦ Taktika AI • Gol, Taraf, Korner & Kart Öz-Kalibrasyon Motoru
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. CANLI MAÇ SİMÜLATÖRÜ -->
+    <section id="simulator" class="block">
+      <h2 class="section-title">⚡ Taktika AI Maç Simülatörü</h2>
+      <p class="section-sub">Günün gerçek fikstüründen istediğin maçı seç, Dixon-Coles xG motoruyla 90 dakikayı anında simüle et.</p>
+      <div class="tool-box">
+        <div class="tool-controls">
+          <select id="simMatchSelect" class="tool-select">
+            <option value="0">Premier Lig · Chelsea - Liverpool</option>
+            <option value="1">La Liga · Barcelona - Celta Vigo</option>
+            <option value="2">Bundesliga · RB Leipzig - Mainz</option>
+            <option value="3">Serie A · Frosinone - Inter</option>
+            <option value="4">Premier Lig · Brentford - Man. City</option>
+            <option value="5">Süper Lig · Galatasaray - Fenerbahçe</option>
+          </select>
+          <button id="simRunBtn" class="btn btn-primary" type="button">⚡ Maçı Simüle Et</button>
+          <button id="simCopyBtn" class="btn btn-secondary" type="button">📋 Paylaş</button>
+        </div>
+
+        <div class="sim-board">
+          <div id="simLeagueLbl" style="font-size:11.5px; font-weight:800; color:#60A5FA;">Dixon-Coles 90' Senaryo</div>
+          <div class="sim-score-row">
+            <div id="simHomeName" class="sim-team">Chelsea</div>
+            <div id="simScoreVal" class="sim-score">2 - 1</div>
+            <div id="simAwayName" class="sim-team">Liverpool</div>
+          </div>
+          <div id="simGoalsBox" class="sim-goals">
+            <span class="sim-goal-chip">⚽ 19' Ev Sahibi</span>
+            <span class="sim-goal-chip">⚽ 54' Deplasman</span>
+            <span class="sim-goal-chip">⚽ 78' Ev Sahibi</span>
+          </div>
+          <div class="sim-metrics">
+            <div class="sim-metric">
+              <small>Model xG Beklentisi</small>
+              <strong id="simXgVal">1.62 - 1.38</strong>
+            </div>
+            <div class="sim-metric">
+              <small>Simüle Korner &amp; Kart</small>
+              <strong id="simExtraVal">10 Korner · 4 Kart</strong>
+            </div>
+            <div class="sim-metric">
+              <small>Kazanma Olasılıkları</small>
+              <strong id="simProbVal">MS1 %43 · X %27 · MS2 %30</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GÜNCEL KADRO KURMA (İLK 11 OLUŞTURUCU) -->
+    <section id="kadro" class="block">
+      <h2 class="section-title">🏟️ Güncel Kadro Kur (İlk 11 Oluştur)</h2>
+      <p class="section-sub">Süper Lig ve 5 Büyük Lig'in anlık güncel kadrolarıyla kendi İlk 11'ini kur, PNG indir ve X'te paylaş!</p>
+      <div class="tool-box">
+        <div class="tool-controls">
+          <select id="lineupTeamSelect" class="tool-select">
+            <optgroup label="🇹🇷 Süper Lig">
+              <option value="Galatasaray|Süper Lig">Galatasaray</option>
+              <option value="Fenerbahce|Süper Lig">Fenerbahçe</option>
+              <option value="Besiktas|Süper Lig">Beşiktaş</option>
+              <option value="Trabzonspor|Süper Lig">Trabzonspor</option>
+              <option value="Istanbul Basaksehir|Süper Lig">Başakşehir</option>
+              <option value="Samsunspor|Süper Lig">Samsunspor</option>
+            </optgroup>
+            <optgroup label="🇪🇺 5 Büyük Lig">
+              <option value="Real Madrid|La Liga">Real Madrid</option>
+              <option value="Barcelona|La Liga">Barcelona</option>
+              <option value="Arsenal|Premier Lig">Arsenal</option>
+              <option value="Manchester City|Premier Lig">Manchester City</option>
+              <option value="Liverpool|Premier Lig">Liverpool</option>
+              <option value="Chelsea|Premier Lig">Chelsea</option>
+              <option value="Bayern Munich|Bundesliga">Bayern Münih</option>
+              <option value="Inter|Serie A">Inter</option>
+              <option value="AC Milan|Serie A">AC Milan</option>
+              <option value="Paris Saint-Germain|Ligue 1">Paris Saint-Germain</option>
+            </optgroup>
+          </select>
+          <select id="lineupFormSelect" class="tool-select" style="flex:0 0 140px; min-width:130px;">
+            <option value="4-3-3">Diziliş: 4-3-3</option>
+            <option value="4-2-3-1">Diziliş: 4-2-3-1</option>
+            <option value="4-4-2">Diziliş: 4-4-2</option>
+            <option value="3-5-2">Diziliş: 3-5-2</option>
+          </select>
+          <button id="lineupDownloadBtn" class="btn btn-primary" type="button">📸 PNG İndir</button>
+          <button id="lineupCopyBtn" class="btn btn-secondary" type="button">📋 Metin Kopyala</button>
+        </div>
+
+        <div class="lineup-layout">
+          <div class="pitch-wrap" id="pitchWrap">
+            <div class="pitch-line-mid"></div>
+            <div class="pitch-circle"></div>
+            <div class="pitch-box-top"></div>
+            <div class="pitch-box-bot"></div>
+            <div id="pitchNodes"></div>
+          </div>
+
+          <div class="roster-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div>
+                <div id="rosterTitle" style="font-size:14px; font-weight:900; color:#fff;">Güncel Kadro</div>
+                <div id="rosterHint" style="font-size:11.5px; color:#60A5FA;">Sahadan bir mevkiye tıkla, aşağıdan oyuncu seç!</div>
+              </div>
+              <span id="rosterBadge" class="phone-pill">CANLI KADRO</span>
+            </div>
+            <div id="rosterList" class="roster-list">
+              <div style="padding:20px; text-align:center; color:#9CA3AF; font-size:12.5px;">Güncel kadro yükleniyor...</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -432,15 +644,90 @@
   </div>
 
   <script>
-    // Canlı Taktika sunucusundan bugünün öne çıkan 3 maçını gerçek zamanlı yükle!
+    const API_BASE = "https://yesil-oran-backend.onrender.com";
+
+    // ====== 1. CANLI ÖNİZLEME & MAÇ SİMÜLATÖRÜ ======
+    let simMatches = [
+      { league: "Premier Lig", matchTime: "15:30", homeTeam: { name: "Chelsea", attackStrength: 1.34, defenseStrength: 1.05 }, awayTeam: { name: "Liverpool", attackStrength: 1.48, defenseStrength: 0.96 } },
+      { league: "La Liga", matchTime: "23:00", homeTeam: { name: "Barcelona", attackStrength: 2.15, defenseStrength: 0.85 }, awayTeam: { name: "Celta Vigo", attackStrength: 0.92, defenseStrength: 1.25 } },
+      { league: "Bundesliga", matchTime: "17:30", homeTeam: { name: "RB Leipzig", attackStrength: 1.95, defenseStrength: 1.08 }, awayTeam: { name: "Mainz", attackStrength: 1.28, defenseStrength: 1.24 } },
+      { league: "Serie A", matchTime: "20:00", homeTeam: { name: "Frosinone", attackStrength: 0.95, defenseStrength: 1.38 }, awayTeam: { name: "Inter", attackStrength: 1.96, defenseStrength: 0.78 } },
+      { league: "Premier Lig", matchTime: "23:00", homeTeam: { name: "Brentford", attackStrength: 1.32, defenseStrength: 1.22 }, awayTeam: { name: "Manchester City", attackStrength: 1.85, defenseStrength: 0.88 } },
+      { league: "Süper Lig", matchTime: "20:00", homeTeam: { name: "Galatasaray", attackStrength: 1.92, defenseStrength: 0.86 }, awayTeam: { name: "Fenerbahçe", attackStrength: 1.86, defenseStrength: 0.88 } },
+    ];
+    let lastSimSummary = "";
+
+    function samplePoisson(lambda) {
+      const safe = Math.max(0.2, Math.min(4.2, lambda));
+      const L = Math.exp(-safe);
+      let k = 0, p = 1;
+      do { k++; p *= Math.random(); } while (p > L && k < 7);
+      return k - 1;
+    }
+
+    function runWebSimulation() {
+      const sel = document.getElementById("simMatchSelect");
+      const idx = parseInt(sel.value, 10) || 0;
+      const m = simMatches[idx] || simMatches[0];
+      const hAtk = m.homeTeam?.attackStrength || 1.25;
+      const hDef = m.homeTeam?.defenseStrength || 1.05;
+      const aAtk = m.awayTeam?.attackStrength || 1.15;
+      const aDef = m.awayTeam?.defenseStrength || 1.08;
+
+      const homeXg = Math.max(0.35, Math.min(3.4, hAtk * aDef * 1.18));
+      const awayXg = Math.max(0.28, Math.min(3.1, aAtk * hDef * 1.02));
+
+      const hg = samplePoisson(homeXg);
+      const ag = samplePoisson(awayXg);
+
+      const events = [];
+      for (let i = 0; i < hg; i++) events.push({ min: 4 + Math.floor(Math.random() * 86), team: m.homeTeam.name });
+      for (let i = 0; i < ag; i++) events.push({ min: 4 + Math.floor(Math.random() * 86), team: m.awayTeam.name });
+      events.sort((a, b) => a.min - b.min);
+
+      const diff = homeXg - awayXg;
+      const pHome = Math.round(Math.max(15, Math.min(76, 40 + diff * 24)));
+      const pDraw = Math.round(Math.max(14, Math.min(34, 29 - Math.abs(diff) * 7)));
+      const pAway = Math.max(8, 100 - pHome - pDraw);
+      const corners = Math.max(5, Math.min(16, Math.round(8.8 + (homeXg + awayXg) * 0.7 + (Math.random() * 3 - 1.5))));
+      const cards = Math.max(1, Math.min(8, Math.round(3.8 + (Math.random() * 2.6 - 1.3))));
+
+      document.getElementById("simLeagueLbl").textContent = `${m.league} · 90' Taktika AI Simülasyonu`;
+      document.getElementById("simHomeName").textContent = m.homeTeam.name;
+      document.getElementById("simAwayName").textContent = m.awayTeam.name;
+      document.getElementById("simScoreVal").textContent = `${hg} - ${ag}`;
+      document.getElementById("simXgVal").textContent = `${homeXg.toFixed(2)} - ${awayXg.toFixed(2)}`;
+      document.getElementById("simExtraVal").textContent = `${corners} Korner · ${cards} Kart`;
+      document.getElementById("simProbVal").textContent = `MS1 %${pHome} · X %${pDraw} · MS2 %${pAway}`;
+
+      const goalsBox = document.getElementById("simGoalsBox");
+      goalsBox.innerHTML = events.length
+        ? events.map(e => `<span class="sim-goal-chip">⚽ ${e.min}' ${e.team}</span>`).join("")
+        : `<span class="sim-goal-chip">0-0 Dengeli &amp; Kontrollü Senaryo</span>`;
+
+      lastSimSummary = `⚡ Taktika AI Maç Simülasyonu\n🏆 ${m.league}\n🏟️ ${m.homeTeam.name} ${hg} - ${ag} ${m.awayTeam.name}\n📊 xG: ${homeXg.toFixed(2)} - ${awayXg.toFixed(2)} | MS1 %${pHome} · X %${pDraw} · MS2 %${pAway}\n🔗 Sen de simüle et: https://taktika-web.netlify.app/#simulator (@taktikaapp)`;
+    }
+
+    document.getElementById("simRunBtn")?.addEventListener("click", runWebSimulation);
+    document.getElementById("simMatchSelect")?.addEventListener("change", runWebSimulation);
+    document.getElementById("simCopyBtn")?.addEventListener("click", () => {
+      if (!lastSimSummary) runWebSimulation();
+      navigator.clipboard?.writeText(lastSimSummary);
+      const btn = document.getElementById("simCopyBtn");
+      btn.textContent = "✓ Kopyalandı!";
+      setTimeout(() => { btn.textContent = "📋 Paylaş"; }, 1800);
+    });
+
     async function loadLivePreview() {
       try {
-        const res = await fetch("https://yesil-oran-backend.onrender.com/matches");
+        const res = await fetch(`${API_BASE}/matches`);
         if (!res.ok) return;
         const data = await res.json();
-        const list = (data.matches || []).slice(0, 3);
+        const all = data.matches || [];
+        const list = all.slice(0, 3);
         if (!list.length) return;
 
+        // Telefon önizlemesini güncelle
         const box = document.getElementById("liveMatchesBox");
         const pill = document.getElementById("livePill");
         pill.textContent = `${data.count || list.length} CANLI MAÇ`;
@@ -463,9 +750,262 @@
             </div>
           `;
         }).join("");
+
+        // Simülatör dropdown'ını bugünün gerçek maçlarıyla doldur!
+        const majorLeagues = ["Süper Lig", "Premier Lig", "La Liga", "Serie A", "Bundesliga", "Ligue 1", "Şampiyonlar Ligi"];
+        const prioritized = [
+          ...all.filter(m => majorLeagues.includes(m.league)),
+          ...all.filter(m => !majorLeagues.includes(m.league)),
+        ].slice(0, 28);
+
+        if (prioritized.length) {
+          simMatches = prioritized;
+          const sel = document.getElementById("simMatchSelect");
+          sel.innerHTML = simMatches.map((m, i) =>
+            `<option value="${i}">${m.league} · ${m.homeTeam.name} - ${m.awayTeam.name}</option>`
+          ).join("");
+          runWebSimulation();
+        }
       } catch (_) {}
     }
     loadLivePreview();
+    runWebSimulation();
+
+    // ====== 2. GÜNCEL KADRO KURMA (İLK 11 OLUŞTURUCU) ======
+    const FORMATIONS = {
+      "4-3-3": [
+        { role: "KL", x: 50, y: 90, pos: "Kaleci" },
+        { role: "SLB", x: 16, y: 72, pos: "Defans" }, { role: "STP", x: 38, y: 75, pos: "Defans" },
+        { role: "STP", x: 62, y: 75, pos: "Defans" }, { role: "SĞB", x: 84, y: 72, pos: "Defans" },
+        { role: "OS", x: 26, y: 50, pos: "Orta Saha" }, { role: "MDO", x: 50, y: 55, pos: "Orta Saha" }, { role: "OS", x: 74, y: 50, pos: "Orta Saha" },
+        { role: "SLK", x: 20, y: 24, pos: "Forvet" }, { role: "SNT", x: 50, y: 17, pos: "Forvet" }, { role: "SĞK", x: 80, y: 24, pos: "Forvet" },
+      ],
+      "4-2-3-1": [
+        { role: "KL", x: 50, y: 90, pos: "Kaleci" },
+        { role: "SLB", x: 16, y: 73, pos: "Defans" }, { role: "STP", x: 38, y: 76, pos: "Defans" },
+        { role: "STP", x: 62, y: 76, pos: "Defans" }, { role: "SĞB", x: 84, y: 73, pos: "Defans" },
+        { role: "MDO", x: 35, y: 56, pos: "Orta Saha" }, { role: "MDO", x: 65, y: 56, pos: "Orta Saha" },
+        { role: "SLK", x: 18, y: 36, pos: "Orta Saha" }, { role: "OOS", x: 50, y: 37, pos: "Orta Saha" }, { role: "SĞK", x: 82, y: 36, pos: "Orta Saha" },
+        { role: "SNT", x: 50, y: 16, pos: "Forvet" },
+      ],
+      "4-4-2": [
+        { role: "KL", x: 50, y: 90, pos: "Kaleci" },
+        { role: "SLB", x: 16, y: 73, pos: "Defans" }, { role: "STP", x: 38, y: 76, pos: "Defans" },
+        { role: "STP", x: 62, y: 76, pos: "Defans" }, { role: "SĞB", x: 84, y: 73, pos: "Defans" },
+        { role: "SLO", x: 16, y: 48, pos: "Orta Saha" }, { role: "OS", x: 38, y: 52, pos: "Orta Saha" },
+        { role: "OS", x: 62, y: 52, pos: "Orta Saha" }, { role: "SĞO", x: 84, y: 48, pos: "Orta Saha" },
+        { role: "SNT", x: 36, y: 20, pos: "Forvet" }, { role: "SNT", x: 64, y: 20, pos: "Forvet" },
+      ],
+      "3-5-2": [
+        { role: "KL", x: 50, y: 90, pos: "Kaleci" },
+        { role: "STP", x: 24, y: 74, pos: "Defans" }, { role: "STP", x: 50, y: 77, pos: "Defans" }, { role: "STP", x: 76, y: 74, pos: "Defans" },
+        { role: "SLK", x: 14, y: 48, pos: "Orta Saha" }, { role: "OS", x: 34, y: 53, pos: "Orta Saha" },
+        { role: "MDO", x: 50, y: 45, pos: "Orta Saha" }, { role: "OS", x: 66, y: 53, pos: "Orta Saha" }, { role: "SĞK", x: 86, y: 48, pos: "Orta Saha" },
+        { role: "SNT", x: 36, y: 20, pos: "Forvet" }, { role: "SNT", x: 64, y: 20, pos: "Forvet" },
+      ],
+    };
+
+    let currentRoster = [];
+    let currentXI = [];
+    let selectedSlotIdx = 0;
+
+    function shortPlayerName(name) {
+      if (!name) return "Seç";
+      const parts = name.trim().split(" ");
+      return parts.length > 1 ? parts[parts.length - 1] : parts[0];
+    }
+
+    function autoFillXI(players, formationKey) {
+      const slots = FORMATIONS[formationKey] || FORMATIONS["4-3-3"];
+      const used = new Set();
+      return slots.map((s) => {
+        let pick = players.find(p => !used.has(p.name) && p.position === s.pos);
+        if (!pick) pick = players.find(p => !used.has(p.name));
+        if (pick) used.add(pick.name);
+        return pick || { name: s.role, jersey: "-", position: s.pos };
+      });
+    }
+
+    function renderPitchAndRoster() {
+      const formKey = document.getElementById("lineupFormSelect").value;
+      const slots = FORMATIONS[formKey] || FORMATIONS["4-3-3"];
+      const nodesBox = document.getElementById("pitchNodes");
+
+      nodesBox.innerHTML = slots.map((s, idx) => {
+        const p = currentXI[idx] || { name: s.role, jersey: "-" };
+        const isGk = idx === 0;
+        const isSel = idx === selectedSlotIdx;
+        return `
+          <div class="pitch-node ${isGk ? "gk" : ""} ${isSel ? "selected" : ""}" style="left:${s.x}%; top:${s.y}%;" data-slot="${idx}">
+            <div class="pitch-jersey">${p.jersey && p.jersey !== "-" ? p.jersey : s.role}</div>
+            <div class="pitch-name">${shortPlayerName(p.name)}</div>
+          </div>
+        `;
+      }).join("");
+
+      nodesBox.querySelectorAll(".pitch-node").forEach(el => {
+        el.addEventListener("click", () => {
+          selectedSlotIdx = parseInt(el.dataset.slot, 10);
+          const role = slots[selectedSlotIdx]?.role || "";
+          document.getElementById("rosterHint").textContent = `Seçili Mevki: ${role} — Değiştirmek için aşağıdan oyuncu tıkla!`;
+          renderPitchAndRoster();
+        });
+      });
+
+      const inXiNames = new Set(currentXI.map(p => p.name));
+      const listEl = document.getElementById("rosterList");
+      if (!currentRoster.length) {
+        listEl.innerHTML = `<div style="padding:20px; text-align:center; color:#9CA3AF; font-size:12.5px;">Kadro verisi sunucudan çekiliyor...</div>`;
+        return;
+      }
+
+      listEl.innerHTML = currentRoster.map((p, idx) => {
+        const inXi = inXiNames.has(p.name);
+        return `
+          <div class="roster-item ${inXi ? "in-xi" : ""}" data-pidx="${idx}">
+            <div style="display:flex; align-items:center; gap:9px;">
+              <strong style="color:#60A5FA; min-width:22px; text-align:center; font-size:12px;">${p.jersey || "-"}</strong>
+              <div>
+                <div style="font-size:12.5px; font-weight:800; color:#fff;">${p.name}</div>
+                <div style="font-size:10.5px; color:#9CA3AF;">${inXi ? "✓ İlk 11'de" : "Yedek / Kadro"}</div>
+              </div>
+            </div>
+            <span class="roster-pos">${p.position}</span>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".roster-item").forEach(el => {
+        el.addEventListener("click", () => {
+          const p = currentRoster[parseInt(el.dataset.pidx, 10)];
+          if (!p) return;
+          // Aynı oyuncu başka slottaysa yer değiştir
+          const existingIdx = currentXI.findIndex(x => x.name === p.name);
+          if (existingIdx !== -1 && existingIdx !== selectedSlotIdx) {
+            currentXI[existingIdx] = currentXI[selectedSlotIdx];
+          }
+          currentXI[selectedSlotIdx] = p;
+          renderPitchAndRoster();
+        });
+      });
+    }
+
+    async function loadTeamRoster() {
+      const sel = document.getElementById("lineupTeamSelect");
+      const [team, league] = sel.value.split("|");
+      const teamLabel = sel.options[sel.selectedIndex].text;
+      document.getElementById("rosterTitle").textContent = `${teamLabel} Güncel Kadro`;
+      document.getElementById("rosterBadge").textContent = "YÜKLENİYOR...";
+      document.getElementById("rosterList").innerHTML = `<div style="padding:20px; text-align:center; color:#9CA3AF; font-size:12.5px;">⏳ ${teamLabel} güncel kadrosu çekiliyor...</div>`;
+
+      try {
+        const res = await fetch(`${API_BASE}/team-roster?team=${encodeURIComponent(team)}&league=${encodeURIComponent(league)}`);
+        const data = await res.json();
+        const players = data.players || [];
+        if (players.length >= 11) {
+          currentRoster = players;
+          document.getElementById("rosterBadge").textContent = `${players.length} OYUNCU`;
+        } else {
+          throw new Error("empty");
+        }
+      } catch (_) {
+        document.getElementById("rosterBadge").textContent = "HIZLI KADRO";
+        currentRoster = [
+          { name: `${teamLabel} Kaleci`, jersey: "1", position: "Kaleci" },
+          { name: "Sağ Bek", jersey: "2", position: "Defans" }, { name: "Stoper 1", jersey: "4", position: "Defans" },
+          { name: "Stoper 2", jersey: "5", position: "Defans" }, { name: "Sol Bek", jersey: "3", position: "Defans" },
+          { name: "Defansif Orta Saha", jersey: "6", position: "Orta Saha" }, { name: "Merkez Orta Saha", jersey: "8", position: "Orta Saha" },
+          { name: "On Numara", jersey: "10", position: "Orta Saha" }, { name: "Sağ Kanat", jersey: "7", position: "Forvet" },
+          { name: "Sol Kanat", jersey: "11", position: "Forvet" }, { name: "Santrfor", jersey: "9", position: "Forvet" },
+        ];
+      }
+      currentXI = autoFillXI(currentRoster, document.getElementById("lineupFormSelect").value);
+      selectedSlotIdx = 0;
+      renderPitchAndRoster();
+    }
+
+    document.getElementById("lineupTeamSelect")?.addEventListener("change", loadTeamRoster);
+    document.getElementById("lineupFormSelect")?.addEventListener("change", () => {
+      currentXI = autoFillXI(currentRoster, document.getElementById("lineupFormSelect").value);
+      renderPitchAndRoster();
+    });
+
+    document.getElementById("lineupCopyBtn")?.addEventListener("click", () => {
+      const sel = document.getElementById("lineupTeamSelect");
+      const teamLabel = sel.options[sel.selectedIndex].text;
+      const formKey = document.getElementById("lineupFormSelect").value;
+      const list = currentXI.map((p, i) => `${i + 1}. ${p.name}`).join("\n");
+      const text = `🏟️ Benim ${teamLabel} İlk 11'im (${formKey})\n\n${list}\n\n🔗 Sen de kadronu kur: https://taktika-web.netlify.app/#kadro (@taktikaapp)`;
+      navigator.clipboard?.writeText(text);
+      const btn = document.getElementById("lineupCopyBtn");
+      btn.textContent = "✓ Kopyalandı!";
+      setTimeout(() => { btn.textContent = "📋 Metin Kopyala"; }, 1800);
+    });
+
+    document.getElementById("lineupDownloadBtn")?.addEventListener("click", () => {
+      const sel = document.getElementById("lineupTeamSelect");
+      const teamLabel = sel.options[sel.selectedIndex].text;
+      const formKey = document.getElementById("lineupFormSelect").value;
+      const slots = FORMATIONS[formKey] || FORMATIONS["4-3-3"];
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 900; canvas.height = 1200;
+      const ctx = canvas.getContext("2d");
+
+      // Arka plan & başlık
+      ctx.fillStyle = "#0C0E12"; ctx.fillRect(0, 0, 900, 1200);
+      ctx.fillStyle = "#FFFFFF"; ctx.font = "900 38px 'Segoe UI', sans-serif";
+      ctx.fillText(`${teamLabel} — İlk 11 (${formKey})`, 48, 72);
+      ctx.fillStyle = "#60A5FA"; ctx.font = "700 20px 'Segoe UI', sans-serif";
+      ctx.fillText("TAKTİKA · GÜNCEL KADRO KURUCU", 48, 106);
+
+      // Yeşil saha
+      const px = 48, py = 135, pw = 804, ph = 960;
+      for (let i = 0; i < 10; i++) {
+        ctx.fillStyle = i % 2 === 0 ? "#166534" : "#15803D";
+        ctx.fillRect(px, py + i * (ph / 10), pw, ph / 10 + 1);
+      }
+      ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = 4;
+      ctx.strokeRect(px, py, pw, ph);
+      ctx.beginPath(); ctx.moveTo(px, py + ph / 2); ctx.lineTo(px + pw, py + ph / 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(px + pw / 2, py + ph / 2, 85, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeRect(px + pw * 0.23, py, pw * 0.54, ph * 0.14);
+      ctx.strokeRect(px + pw * 0.23, py + ph * 0.86, pw * 0.54, ph * 0.14);
+
+      // Oyuncular
+      slots.forEach((s, idx) => {
+        const p = currentXI[idx] || { name: s.role, jersey: "-" };
+        const cx = px + (s.x / 100) * pw;
+        const cy = py + (s.y / 100) * ph;
+
+        ctx.beginPath(); ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+        ctx.fillStyle = idx === 0 ? "#0F172A" : "#2563EB"; ctx.fill();
+        ctx.lineWidth = 4; ctx.strokeStyle = "#FFFFFF"; ctx.stroke();
+
+        ctx.fillStyle = "#FFFFFF"; ctx.font = "900 22px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(p.jersey && p.jersey !== "-" ? p.jersey : s.role, cx, cy);
+
+        const label = shortPlayerName(p.name);
+        ctx.font = "800 20px 'Segoe UI', sans-serif";
+        const tw = ctx.measureText(label).width + 24;
+        ctx.fillStyle = "rgba(12,14,18,0.9)";
+        ctx.fillRect(cx - tw / 2, cy + 40, tw, 32);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillText(label, cx, cy + 56);
+      });
+
+      // Alt marka imzası
+      ctx.textAlign = "center"; ctx.fillStyle = "#9CA3AF"; ctx.font = "700 20px 'Segoe UI', sans-serif";
+      ctx.fillText("taktika-web.netlify.app  •  𝕏 @taktikaapp", 450, 1152);
+
+      const link = document.createElement("a");
+      link.download = `taktika-${teamLabel.toLowerCase().replace(/\s+/g, "-")}-ilk11.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    loadTeamRoster();
 
     // Erken erişim formu AJAX gönderimi (sayfa yenilenmeden teşekkür mesajı)
     const form = document.getElementById("waitlistForm");
