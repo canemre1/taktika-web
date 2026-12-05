@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taktika — Yapay Zeka Futbol Analiz & Canlı Skor</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: #0C0E12; color: #F3F4F6; line-height: 1.6; }
+    a { color: #3B82F6; text-decoration: none; }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 0; border-bottom: 1px solid #232833;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; }
+    .brand img { width: 38px; height: 38px; border-radius: 10px; }
+    .nav-links { display: flex; gap: 18px; font-size: 14px; font-weight: 600; }
+    .nav-links a { color: #9CA3AF; }
+    .nav-links a:hover { color: #FFFFFF; }
+    .hero { text-align: center; padding: 72px 0 56px; }
+    .badge {
+      display: inline-block; background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.4); color: #60A5FA;
+      padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 800;
+      letter-spacing: 0.4px; margin-bottom: 18px;
+    }
+    h1 { font-size: clamp(32px, 5vw, 48px); font-weight: 900; line-height: 1.15; margin-bottom: 16px; }
+    h1 span { color: #3B82F6; }
+    .hero p { max-width: 620px; margin: 0 auto 28px; color: #9CA3AF; font-size: 16px; }
+    .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      padding: 13px 24px; border-radius: 12px; font-size: 15px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 8px; transition: 0.15s;
+    }
+    .btn-primary { background: #2563EB; color: #FFFFFF; }
+    .btn-primary:hover { background: #3B82F6; }
+    .btn-secondary { background: #15181F; color: #F3F4F6; border: 1px solid #232833; }
+    .btn-secondary:hover { border-color: #3B82F6; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px; margin: 24px 0 64px;
+    }
+    .card {
+      background: #15181F; border: 1px solid #232833; border-radius: 16px;
+      padding: 22px;
+    }
+    .card h3 { font-size: 16px; font-weight: 800; margin-bottom: 8px; color: #FFFFFF; }
+    .card p { font-size: 13.5px; color: #9CA3AF; }
+    .section-title { text-align: center; font-size: 26px; font-weight: 900; margin-bottom: 10px; }
+    .section-sub { text-align: center; color: #9CA3AF; font-size: 14px; margin-bottom: 28px; }
+    .pricing {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px; margin-bottom: 64px;
+    }
+    .price-card {
+      background: #15181F; border: 1px solid #232833; border-radius: 16px;
+      padding: 24px; display: flex; flex-direction: column;
+    }
+    .price-card.featured { border-color: #3B82F6; background: linear-gradient(180deg, #131D31 0%, #15181F 100%); }
+    .price-tag { font-size: 30px; font-weight: 900; color: #3B82F6; margin: 8px 0 14px; }
+    .price-tag span { font-size: 13px; color: #9CA3AF; font-weight: 600; }
+    .price-card ul { list-style: none; color: #D1D5DB; font-size: 13.5px; display: flex; flex-direction: column; gap: 8px; }
+    footer {
+      border-top: 1px solid #232833; padding: 28px 0 40px; text-align: center;
+      color: #6B7280; font-size: 12.5px;
+    }
+    footer .links { margin-bottom: 10px; display: flex; justify-content: center; gap: 18px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img src="icon.png" alt="Taktika Logo" />
+        <span>Taktika</span>
+      </div>
+      <nav class="nav-links">
+        <a href="#ozellikler">Özellikler</a>
+        <a href="#planlar">Planlar</a>
+        <a href="privacy.html">Gizlilik Politikası</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="badge">YAPAY ZEKA FUTBOL ANALİZ ASİSTANI</div>
+      <h1>Futbolu Sadece İzleme,<br /><span>Veriyle Oku.</span></h1>
+      <p>
+        Süper Lig, 5 Büyük Lig ve tüm alt liglerde canlı skor, yeşil saha İlk 11 & oyuncu reytingleri,
+        öz-kalibrasyonlu Dixon-Coles xG motoru ve Taktika AI maç analizi tek uygulamada.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://x.com" target="_blank">𝕏 Erken Erişim & Günlük Raporlar</a>
+        <a class="btn btn-secondary" href="#ozellikler">Özellikleri İncele</a>
+      </div>
+    </section>
+
+    <section id="ozellikler">
+      <h2 class="section-title">Neden Taktika?</h2>
+      <p class="section-sub">Gerçek spor medyası sadeliği, gelişmiş istatistik motoruyla buluştu.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>⚽ Canlı Skor & Canlı Puan Durumu</h3>
+          <p>Süper Lig, TFF 1. Lig, 5 Büyük Lig ve alt liglerde anlık skor, dakika ve maça göre +3/+1 canlı puan tablosu.</p>
+        </div>
+        <div class="card">
+          <h3>🏟️ Saha Dizilişi & Oyuncu Reytingleri</h3>
+          <p>Yeşil saha üzerinde İlk 11, 10 üzerinden maç reytingi, Maçın Adamı ve oyuncuya özel maç istatistik kartları.</p>
+        </div>
+        <div class="card">
+          <h3>🧠 Öz-Kalibrasyonlu Taktika AI</h3>
+          <p>Biten maçlardan gol, taraf, korner ve kart öğrenebilen Dixon-Coles motoru + maça özel yapay zeka soru-cevap.</p>
+        </div>
+        <div class="card">
+          <h3>🎮 Oyna & %50 İndirim Kazan</h3>
+          <p>Günlük futbol bilgi testi, stadyum/kupa düellosu ve maç tahmin oyunuyla TaktikaPuan topla, Pro'yu yarı fiyatına kap.</p>
+        </div>
+        <div class="card">
+          <h3>🎯 Fırsat Radarı & AI Kupon</h3>
+          <p>2.5/3.5 Gol, 9.5 Korner, 3.5 Kart, KG ve MS 1/X/2 için en yüksek güvenli maçları tek tıkla listele.</p>
+        </div>
+        <div class="card">
+          <h3>🔔 Favori Maç & Gol Bildirimleri</h3>
+          <p>Favori takımını, maçını ve futbolcunu yıldızla; gol anında telefonun üst bildirim çubuğundan anında haberin olsun.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="planlar">
+      <h2 class="section-title">Şeffaf & Erişilebilir Planlar</h2>
+      <p class="section-sub">Oyun ve tahmin puanlarınla tüm planlarda %50'ye varan ek indirim kazanabilirsin.</p>
+      <div class="pricing">
+        <div class="price-card">
+          <h3>Ücretsiz</h3>
+          <div class="price-tag">₺0 <span>/ ay</span></div>
+          <ul>
+            <li>✓ Tüm liglerde canlı skor & puan durumu</li>
+            <li>✓ Saha dizilişi, reyting & oyuncu kariyeri</li>
+            <li>✓ Günde 3 Taktika AI analizi & 2 AI Kupon</li>
+            <li>✓ Günlük futbol oyunları & liderlik tablosu</li>
+          </ul>
+        </div>
+        <div class="price-card">
+          <h3>Taktika Plus</h3>
+          <div class="price-tag">₺89 <span>/ ay · Yıllık ₺699</span></div>
+          <ul>
+            <li>✓ Günde 25 Taktika AI analizi & soru-cevap</li>
+            <li>✓ Fırsat Radarı'nda tüm 10/10 fırsat açık</li>
+            <li>✓ Sınırsız AI Kupon oluşturma & ROI takibi</li>
+            <li>✓ Reklamsız temiz deneyim</li>
+          </ul>
+        </div>
+        <div class="price-card featured">
+          <h3>Taktika Pro</h3>
+          <div class="price-tag">₺149 <span>/ ay · Yıllık ₺1.099</span></div>
+          <ul>
+            <li>✓ Sınırsız Taktika AI analizi & soru-cevap</li>
+            <li>✓ Özel eğitilmiş Taktika-7B Pro model önceliği</li>
+            <li>✓ Tüm Radar sinyalleri + Oyuncu Özel Tahminleri</li>
+            <li>✓ Sınırsız AI Kupon + Reklamsız deneyim</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="links">
+        <a href="privacy.html">Gizlilik Politikası</a>
+        <a href="https://x.com" target="_blank">X (Twitter)</a>
+      </div>
+      <p>18+ | Taktika bir yapay zeka destekli spor istatistik ve maç analiz platformudur; kesin kazanç vaat etmez.</p>
+      <p style="margin-top:6px;">© 2026 Taktika. Tüm hakları saklıdır.</p>
+    </footer>
+  </div>
+</body>
+</html>
