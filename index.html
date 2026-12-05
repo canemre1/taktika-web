@@ -181,6 +181,8 @@
     }
     .sim-goal-chip.home { border-color: rgba(59,130,246,0.55); color: #DBEAFE; }
     .sim-goal-chip.away { border-color: rgba(34,197,94,0.45); color: #DCFCE7; }
+    .sim-goal-chip.yellow { border-color: rgba(245,158,11,0.55); background: rgba(245,158,11,0.12); color: #FDE68A; }
+    .sim-goal-chip.red { border-color: rgba(239,68,68,0.75); background: rgba(239,68,68,0.18); color: #FCA5A5; }
     .sim-missing-box {
       margin-top: 16px; padding: 14px; border-radius: 14px;
       background: #0C0E12; border: 1px solid #232833; text-align: left;
@@ -757,6 +759,21 @@
       return chosen;
     }
 
+    function pickCardPlayer(roster, outSet, usedSet, teamName) {
+      const available = roster.filter(p => !outSet.has(p.name) && !usedSet.has(p.name));
+      if (!available.length) return `${teamName} Oyuncusu`;
+      // Savunma ve orta sahaya daha yüksek kart ağırlığı (Defans 4x, Orta Saha 3x, Forvet/Kaleci 1x)
+      const weighted = [];
+      available.forEach(p => {
+        const pos = (p.position || "").toLowerCase();
+        const w = pos.includes("defans") ? 4 : (pos.includes("orta") ? 3 : 1);
+        for (let i = 0; i < w; i++) weighted.push(p.name);
+      });
+      const chosen = weighted[Math.floor(Math.random() * weighted.length)] || available[0].name;
+      usedSet.add(chosen);
+      return chosen;
+    }
+
     function renderSimMissingChips() {
       const sel = document.getElementById("simMatchSelect");
       const m = simMatches[parseInt(sel.value, 10) || 0] || simMatches[0];
@@ -844,52 +861,97 @@
       const hShort = m.homeTeam.shortName || m.homeTeam.name.slice(0, 3).toUpperCase();
       const aShort = m.awayTeam.shortName || m.awayTeam.name.slice(0, 3).toUpperCase();
 
-      const events = [];
-      for (let i = 0; i < hg; i++) {
-        events.push({
-          min: 4 + Math.floor(Math.random() * 86),
-          scorer: pickSimScorer(simHomeRoster, simHomeOut, m.homeTeam.name),
-          short: hShort,
-          side: "home",
-        });
-      }
-      for (let i = 0; i < ag; i++) {
-        events.push({
-          min: 4 + Math.floor(Math.random() * 86),
-          scorer: pickSimScorer(simAwayRoster, simAwayOut, m.awayTeam.name),
-          short: aShort,
-          side: "away",
-        });
-      }
-      events.sort((a, b) => a.min - b.min);
-
       const diff = homeXg - awayXg;
       const pHome = Math.round(Math.max(12, Math.min(78, 40 + diff * 24)));
       const pDraw = Math.round(Math.max(14, Math.min(34, 29 - Math.abs(diff) * 7)));
       const pAway = Math.max(8, 100 - pHome - pDraw);
       const corners = Math.max(5, Math.min(16, Math.round(8.8 + (homeXg + awayXg) * 0.7 + (Math.random() * 3 - 1.5))));
-      const cards = Math.max(1, Math.min(8, Math.round(3.8 + (Math.random() * 2.6 - 1.3))));
+      const cards = Math.max(2, Math.min(8, Math.round(4.0 + (Math.random() * 2.8 - 1.4))));
+      const hasRed = cards >= 6 ? (Math.random() < 0.45) : (Math.random() < 0.20);
+
+      const events = [];
+      for (let i = 0; i < hg; i++) {
+        events.push({
+          min: 4 + Math.floor(Math.random() * 86),
+          type: "goal",
+          icon: "⚽",
+          player: pickSimScorer(simHomeRoster, simHomeOut, m.homeTeam.name),
+          short: hShort,
+          cls: "home",
+        });
+      }
+      for (let i = 0; i < ag; i++) {
+        events.push({
+          min: 4 + Math.floor(Math.random() * 86),
+          type: "goal",
+          icon: "⚽",
+          player: pickSimScorer(simAwayRoster, simAwayOut, m.awayTeam.name),
+          short: aShort,
+          cls: "away",
+        });
+      }
+
+      // Sarı Kartlar (gerçek defans/orta saha ağırlıklı oyuncular)
+      const usedHomeCards = new Set();
+      const usedAwayCards = new Set();
+      const yellowCount = Math.min(5, hasRed ? Math.max(2, cards - 1) : cards);
+      for (let i = 0; i < yellowCount; i++) {
+        const isH = Math.random() < 0.5;
+        const pName = isH
+          ? pickCardPlayer(simHomeRoster, simHomeOut, usedHomeCards, m.homeTeam.name)
+          : pickCardPlayer(simAwayRoster, simAwayOut, usedAwayCards, m.awayTeam.name);
+        events.push({
+          min: 10 + Math.floor(Math.random() * 80),
+          type: "yellow",
+          icon: "🟨",
+          player: pName,
+          short: isH ? hShort : aShort,
+          cls: "yellow",
+        });
+      }
+
+      // Kırmızı Kart (gerçekçi olasılıkla)
+      let redEvent = null;
+      if (hasRed) {
+        const isH = Math.random() < 0.5;
+        const pName = isH
+          ? pickCardPlayer(simHomeRoster, simHomeOut, usedHomeCards, m.homeTeam.name)
+          : pickCardPlayer(simAwayRoster, simAwayOut, usedAwayCards, m.awayTeam.name);
+        redEvent = {
+          min: 38 + Math.floor(Math.random() * 51),
+          type: "red",
+          icon: "🟥",
+          player: pName,
+          short: isH ? hShort : aShort,
+          cls: "red",
+        };
+        events.push(redEvent);
+      }
+
+      events.sort((a, b) => a.min - b.min);
 
       document.getElementById("simLeagueLbl").textContent = `${m.league} · 90' Taktika AI Simülasyonu`;
       document.getElementById("simHomeName").textContent = m.homeTeam.name;
       document.getElementById("simAwayName").textContent = m.awayTeam.name;
       document.getElementById("simScoreVal").textContent = `${hg} - ${ag}`;
       document.getElementById("simXgVal").textContent = `${homeXg.toFixed(2)} - ${awayXg.toFixed(2)}`;
-      document.getElementById("simExtraVal").textContent = `${corners} Korner · ${cards} Kart`;
+      document.getElementById("simExtraVal").textContent = `${corners} Korner · ${yellowCount} 🟨${hasRed ? " · 1 🟥" : ""}`;
       document.getElementById("simProbVal").textContent = `MS1 %${pHome} · X %${pDraw} · MS2 %${pAway}`;
 
       const goalsBox = document.getElementById("simGoalsBox");
       goalsBox.innerHTML = events.length
-        ? events.map(e => `<span class="sim-goal-chip ${e.side}">⚽ ${e.min}' ${e.scorer} (${e.short})</span>`).join("")
+        ? events.map(e => `<span class="sim-goal-chip ${e.cls}">${e.icon} ${e.min}' ${e.player} (${e.short})</span>`).join("")
         : `<span class="sim-goal-chip">0-0 Dengeli &amp; Kontrollü Senaryo</span>`;
 
-      const goalsLine = events.length
-        ? events.map(e => `${e.min}' ${e.scorer}`).join(", ")
+      const goalEventsOnly = events.filter(e => e.type === "goal");
+      const goalsLine = goalEventsOnly.length
+        ? goalEventsOnly.map(e => `${e.min}' ${e.player}`).join(", ")
         : "Gol yok";
+      const redLine = redEvent ? `\n🟥 Kırmızı Kart: ${redEvent.min}' ${redEvent.player} (${redEvent.short})` : "";
       const missingArr = [...simHomeOut, ...simAwayOut];
       const missingLine = missingArr.length ? `\n🚑 Eksikler: ${missingArr.map(shortPlayerName).join(", ")}` : "";
 
-      lastSimSummary = `⚡ Taktika AI Maç Simülasyonu\n🏆 ${m.league}\n🏟️ ${m.homeTeam.name} ${hg} - ${ag} ${m.awayTeam.name}\n⚽ Goller: ${goalsLine}${missingLine}\n📊 xG: ${homeXg.toFixed(2)} - ${awayXg.toFixed(2)} | MS1 %${pHome} · X %${pDraw} · MS2 %${pAway}\n🔗 Sen de simüle et: https://taktika-web.netlify.app/#simulator (@taktikaapp)`;
+      lastSimSummary = `⚡ Taktika AI Maç Simülasyonu\n🏆 ${m.league}\n🏟️ ${m.homeTeam.name} ${hg} - ${ag} ${m.awayTeam.name}\n⚽ Goller: ${goalsLine}${redLine}${missingLine}\n📊 xG: ${homeXg.toFixed(2)} - ${awayXg.toFixed(2)} | MS1 %${pHome} · X %${pDraw} · MS2 %${pAway}\n🔗 Sen de simüle et: https://taktika-web.netlify.app/#simulator (@taktikaapp)`;
     }
 
     document.getElementById("simRunBtn")?.addEventListener("click", runWebSimulation);
