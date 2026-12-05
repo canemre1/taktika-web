@@ -179,6 +179,27 @@
       background: #0C0E12; border: 1px solid #2B313F; color: #E5E7EB;
       padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700;
     }
+    .sim-goal-chip.home { border-color: rgba(59,130,246,0.55); color: #DBEAFE; }
+    .sim-goal-chip.away { border-color: rgba(34,197,94,0.45); color: #DCFCE7; }
+    .sim-missing-box {
+      margin-top: 16px; padding: 14px; border-radius: 14px;
+      background: #0C0E12; border: 1px solid #232833; text-align: left;
+    }
+    .sim-missing-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px;
+    }
+    @media (max-width: 720px) { .sim-missing-grid { grid-template-columns: 1fr; } }
+    .sim-chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .sim-chip {
+      background: #15181F; border: 1px solid #2B313F; color: #D1D5DB;
+      padding: 4px 9px; border-radius: 8px; font-size: 11px; font-weight: 700;
+      cursor: pointer; transition: 0.12s; user-select: none;
+    }
+    .sim-chip:hover { border-color: #3B82F6; color: #FFFFFF; }
+    .sim-chip.out {
+      background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.65);
+      color: #FCA5A5; text-decoration: line-through;
+    }
     .sim-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
     .sim-metric {
       background: rgba(12,14,18,0.7); border: 1px solid #232833; border-radius: 10px; padding: 10px;
@@ -378,6 +399,29 @@
             <div class="sim-metric">
               <small>Kazanma Olasılıkları</small>
               <strong id="simProbVal">MS1 %43 · X %27 · MS2 %30</strong>
+            </div>
+          </div>
+
+          <div class="sim-missing-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div style="font-size:12px; font-weight:800; color:#FFFFFF;">
+                🚑 Sakat / Cezalı Eksik Oyuncular <span style="color:#9CA3AF; font-weight:600;">(İşaretlediğin oyuncu gol atamaz &amp; takımın xG'si düşer)</span>
+              </div>
+              <span id="simMissingSummary" style="font-size:11px; font-weight:800; color:#F87171;"></span>
+            </div>
+            <div class="sim-missing-grid">
+              <div>
+                <div id="simHomeMissingTitle" style="font-size:11.5px; font-weight:800; color:#60A5FA;">Ev Sahibi Kadro</div>
+                <div id="simHomeChips" class="sim-chip-wrap">
+                  <span style="font-size:11px; color:#6B7280;">Kadro yükleniyor...</span>
+                </div>
+              </div>
+              <div>
+                <div id="simAwayMissingTitle" style="font-size:11.5px; font-weight:800; color:#4ADE80;">Deplasman Kadro</div>
+                <div id="simAwayChips" class="sim-chip-wrap">
+                  <span style="font-size:11px; color:#6B7280;">Kadro yükleniyor...</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -656,6 +700,11 @@
       { league: "Süper Lig", matchTime: "20:00", homeTeam: { name: "Galatasaray", attackStrength: 1.92, defenseStrength: 0.86 }, awayTeam: { name: "Fenerbahçe", attackStrength: 1.86, defenseStrength: 0.88 } },
     ];
     let lastSimSummary = "";
+    const simRosterCache = {};
+    let simHomeRoster = [];
+    let simAwayRoster = [];
+    let simHomeOut = new Set();
+    let simAwayOut = new Set();
 
     function samplePoisson(lambda) {
       const safe = Math.max(0.2, Math.min(4.2, lambda));
@@ -663,6 +712,112 @@
       let k = 0, p = 1;
       do { k++; p *= Math.random(); } while (p > L && k < 7);
       return k - 1;
+    }
+
+    async function fetchTeamRosterCached(teamName, league) {
+      const key = `${teamName}|${league}`;
+      if (simRosterCache[key]) return simRosterCache[key];
+      try {
+        const res = await fetch(`${API_BASE}/team-roster?team=${encodeURIComponent(teamName)}&league=${encodeURIComponent(league || "")}`);
+        if (res.ok) {
+          const data = await res.json();
+          const players = data.players || [];
+          if (players.length) {
+            simRosterCache[key] = players;
+            return players;
+          }
+        }
+      } catch (_) {}
+      return [];
+    }
+
+    function calcMissingPenalty(roster, outSet) {
+      let pen = 0;
+      roster.forEach(p => {
+        if (!outSet.has(p.name)) return;
+        const pos = (p.position || "").toLowerCase();
+        if (pos.includes("forvet")) pen += 0.11;
+        else if (pos.includes("orta")) pen += 0.07;
+        else pen += 0.05;
+      });
+      return Math.min(0.38, pen);
+    }
+
+    function pickSimScorer(roster, outSet, teamName) {
+      const available = roster.filter(p => !outSet.has(p.name) && (p.position || "").toLowerCase() !== "kaleci");
+      if (!available.length) return `${teamName} Golü`;
+      // Forvetlere 4x, Orta Sahaya 2x, Defansa 1x gol ağırlığı
+      const weighted = [];
+      available.forEach(p => {
+        const pos = (p.position || "").toLowerCase();
+        const w = pos.includes("forvet") ? 4 : (pos.includes("orta") ? 2 : 1);
+        for (let i = 0; i < w; i++) weighted.push(p.name);
+      });
+      const chosen = weighted[Math.floor(Math.random() * weighted.length)] || available[0].name;
+      return chosen;
+    }
+
+    function renderSimMissingChips() {
+      const sel = document.getElementById("simMatchSelect");
+      const m = simMatches[parseInt(sel.value, 10) || 0] || simMatches[0];
+      document.getElementById("simHomeMissingTitle").textContent = `${m.homeTeam.name} (Eksik varsa tıkla)`;
+      document.getElementById("simAwayMissingTitle").textContent = `${m.awayTeam.name} (Eksik varsa tıkla)`;
+
+      const pickTop = (roster) => {
+        const fw = roster.filter(p => (p.position || "").toLowerCase().includes("forvet"));
+        const mf = roster.filter(p => (p.position || "").toLowerCase().includes("orta"));
+        const df = roster.filter(p => (p.position || "").toLowerCase().includes("defans") || (p.position || "").toLowerCase().includes("kaleci"));
+        return [...fw.slice(0, 5), ...mf.slice(0, 4), ...df.slice(0, 2)];
+      };
+
+      const renderSide = (containerId, roster, outSet) => {
+        const el = document.getElementById(containerId);
+        const top = pickTop(roster);
+        if (!top.length) {
+          el.innerHTML = `<span style="font-size:11px; color:#6B7280;">Bu takım için canlı kadro bulunamadı.</span>`;
+          return;
+        }
+        el.innerHTML = top.map(p => {
+          const isOut = outSet.has(p.name);
+          return `<span class="sim-chip ${isOut ? "out" : ""}" data-name="${p.name.replace(/"/g, "&quot;")}">${isOut ? "❌ " : ""}${shortPlayerName(p.name)}</span>`;
+        }).join("");
+
+        el.querySelectorAll(".sim-chip").forEach(chip => {
+          chip.addEventListener("click", () => {
+            const name = chip.dataset.name;
+            if (outSet.has(name)) outSet.delete(name);
+            else outSet.add(name);
+            renderSimMissingChips();
+            runWebSimulation();
+          });
+        });
+      };
+
+      renderSide("simHomeChips", simHomeRoster, simHomeOut);
+      renderSide("simAwayChips", simAwayRoster, simAwayOut);
+
+      const totalOut = simHomeOut.size + simAwayOut.size;
+      document.getElementById("simMissingSummary").textContent = totalOut > 0
+        ? `${totalOut} eksik oyuncu xG'ye yansıtıldı`
+        : "";
+    }
+
+    async function loadSimRostersAndRun() {
+      const sel = document.getElementById("simMatchSelect");
+      const m = simMatches[parseInt(sel.value, 10) || 0] || simMatches[0];
+      simHomeOut = new Set();
+      simAwayOut = new Set();
+      document.getElementById("simHomeChips").innerHTML = `<span style="font-size:11px; color:#6B7280;">⏳ Kadro çekiliyor...</span>`;
+      document.getElementById("simAwayChips").innerHTML = `<span style="font-size:11px; color:#6B7280;">⏳ Kadro çekiliyor...</span>`;
+
+      const [hR, aR] = await Promise.all([
+        fetchTeamRosterCached(m.homeTeam.name, m.league),
+        fetchTeamRosterCached(m.awayTeam.name, m.league),
+      ]);
+      simHomeRoster = hR;
+      simAwayRoster = aR;
+      renderSimMissingChips();
+      runWebSimulation();
     }
 
     function runWebSimulation() {
@@ -674,19 +829,42 @@
       const aAtk = m.awayTeam?.attackStrength || 1.15;
       const aDef = m.awayTeam?.defenseStrength || 1.08;
 
-      const homeXg = Math.max(0.35, Math.min(3.4, hAtk * aDef * 1.18));
-      const awayXg = Math.max(0.28, Math.min(3.1, aAtk * hDef * 1.02));
+      // Hem sunucudaki eksik oyuncu sayısını hem kullanıcının işaretlediği sakat/cezalıları uygula
+      const apiHomeMiss = (m.homeTeam?.missingKeyPlayers || 0) * 0.08;
+      const apiAwayMiss = (m.awayTeam?.missingKeyPlayers || 0) * 0.08;
+      const hPen = Math.min(0.42, calcMissingPenalty(simHomeRoster, simHomeOut) + apiHomeMiss);
+      const aPen = Math.min(0.42, calcMissingPenalty(simAwayRoster, simAwayOut) + apiAwayMiss);
+
+      const homeXg = Math.max(0.30, Math.min(3.4, hAtk * aDef * 1.18 * (1 - hPen)));
+      const awayXg = Math.max(0.25, Math.min(3.1, aAtk * hDef * 1.02 * (1 - aPen)));
 
       const hg = samplePoisson(homeXg);
       const ag = samplePoisson(awayXg);
 
+      const hShort = m.homeTeam.shortName || m.homeTeam.name.slice(0, 3).toUpperCase();
+      const aShort = m.awayTeam.shortName || m.awayTeam.name.slice(0, 3).toUpperCase();
+
       const events = [];
-      for (let i = 0; i < hg; i++) events.push({ min: 4 + Math.floor(Math.random() * 86), team: m.homeTeam.name });
-      for (let i = 0; i < ag; i++) events.push({ min: 4 + Math.floor(Math.random() * 86), team: m.awayTeam.name });
+      for (let i = 0; i < hg; i++) {
+        events.push({
+          min: 4 + Math.floor(Math.random() * 86),
+          scorer: pickSimScorer(simHomeRoster, simHomeOut, m.homeTeam.name),
+          short: hShort,
+          side: "home",
+        });
+      }
+      for (let i = 0; i < ag; i++) {
+        events.push({
+          min: 4 + Math.floor(Math.random() * 86),
+          scorer: pickSimScorer(simAwayRoster, simAwayOut, m.awayTeam.name),
+          short: aShort,
+          side: "away",
+        });
+      }
       events.sort((a, b) => a.min - b.min);
 
       const diff = homeXg - awayXg;
-      const pHome = Math.round(Math.max(15, Math.min(76, 40 + diff * 24)));
+      const pHome = Math.round(Math.max(12, Math.min(78, 40 + diff * 24)));
       const pDraw = Math.round(Math.max(14, Math.min(34, 29 - Math.abs(diff) * 7)));
       const pAway = Math.max(8, 100 - pHome - pDraw);
       const corners = Math.max(5, Math.min(16, Math.round(8.8 + (homeXg + awayXg) * 0.7 + (Math.random() * 3 - 1.5))));
@@ -702,14 +880,20 @@
 
       const goalsBox = document.getElementById("simGoalsBox");
       goalsBox.innerHTML = events.length
-        ? events.map(e => `<span class="sim-goal-chip">⚽ ${e.min}' ${e.team}</span>`).join("")
+        ? events.map(e => `<span class="sim-goal-chip ${e.side}">⚽ ${e.min}' ${e.scorer} (${e.short})</span>`).join("")
         : `<span class="sim-goal-chip">0-0 Dengeli &amp; Kontrollü Senaryo</span>`;
 
-      lastSimSummary = `⚡ Taktika AI Maç Simülasyonu\n🏆 ${m.league}\n🏟️ ${m.homeTeam.name} ${hg} - ${ag} ${m.awayTeam.name}\n📊 xG: ${homeXg.toFixed(2)} - ${awayXg.toFixed(2)} | MS1 %${pHome} · X %${pDraw} · MS2 %${pAway}\n🔗 Sen de simüle et: https://taktika-web.netlify.app/#simulator (@taktikaapp)`;
+      const goalsLine = events.length
+        ? events.map(e => `${e.min}' ${e.scorer}`).join(", ")
+        : "Gol yok";
+      const missingArr = [...simHomeOut, ...simAwayOut];
+      const missingLine = missingArr.length ? `\n🚑 Eksikler: ${missingArr.map(shortPlayerName).join(", ")}` : "";
+
+      lastSimSummary = `⚡ Taktika AI Maç Simülasyonu\n🏆 ${m.league}\n🏟️ ${m.homeTeam.name} ${hg} - ${ag} ${m.awayTeam.name}\n⚽ Goller: ${goalsLine}${missingLine}\n📊 xG: ${homeXg.toFixed(2)} - ${awayXg.toFixed(2)} | MS1 %${pHome} · X %${pDraw} · MS2 %${pAway}\n🔗 Sen de simüle et: https://taktika-web.netlify.app/#simulator (@taktikaapp)`;
     }
 
     document.getElementById("simRunBtn")?.addEventListener("click", runWebSimulation);
-    document.getElementById("simMatchSelect")?.addEventListener("change", runWebSimulation);
+    document.getElementById("simMatchSelect")?.addEventListener("change", loadSimRostersAndRun);
     document.getElementById("simCopyBtn")?.addEventListener("click", () => {
       if (!lastSimSummary) runWebSimulation();
       navigator.clipboard?.writeText(lastSimSummary);
@@ -764,12 +948,12 @@
           sel.innerHTML = simMatches.map((m, i) =>
             `<option value="${i}">${m.league} · ${m.homeTeam.name} - ${m.awayTeam.name}</option>`
           ).join("");
-          runWebSimulation();
+          loadSimRostersAndRun();
         }
       } catch (_) {}
     }
     loadLivePreview();
-    runWebSimulation();
+    loadSimRostersAndRun();
 
     // ====== 2. GÜNCEL KADRO KURMA (İLK 11 OLUŞTURUCU) ======
     const FORMATIONS = {
