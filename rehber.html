@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Futbol Veri &amp; Taktik Rehberi — Taktika AI</title>
+  <meta name="description" content="xG (Beklenen Gol) nedir, Dixon-Coles futbol istatistik modeli nasıl çalışır, 4-3-3 ve 4-2-3-1 taktik farkları, Süper Lig korner/kart/taç analizi ve Monte Carlo simülasyonu rehberi." />
+  <link rel="canonical" href="https://taktikaai.com/rehber.html" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <meta name="google-adsense-account" content="ca-pub-4627002108789033" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4627002108789033" crossorigin="anonymous"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: #0C0E12; color: #F3F4F6; line-height: 1.75; }
+    a { color: #60A5FA; text-decoration: none; }
+    .container { max-width: 900px; margin: 0 auto; padding: 24px 20px 64px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 16px; border-bottom: 1px solid #232833; margin-bottom: 28px;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 900; color: #FFFFFF; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .toc {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 28px;
+    }
+    .toc a {
+      background: #15181F; border: 1px solid #232833; color: #D1D5DB;
+      padding: 7px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
+    }
+    .toc a:hover { border-color: #3B82F6; color: #FFFFFF; }
+    h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 900; margin-bottom: 10px; color: #FFFFFF; }
+    .lead { color: #9CA3AF; font-size: 15px; margin-bottom: 16px; }
+    article {
+      background: #15181F; border: 1px solid #232833; border-radius: 16px;
+      padding: 24px; margin-bottom: 22px;
+    }
+    article h2 { font-size: 20px; font-weight: 900; color: #93C5FD; margin-bottom: 12px; }
+    article h3 { font-size: 15.5px; font-weight: 800; color: #FFFFFF; margin: 16px 0 6px; }
+    article p { color: #D1D5DB; font-size: 14.5px; margin-bottom: 11px; }
+    article ul { padding-left: 20px; color: #D1D5DB; font-size: 14.5px; margin-bottom: 12px; }
+    article li { margin-bottom: 7px; }
+    .callout {
+      background: rgba(37, 99, 235, 0.12); border-left: 3px solid #3B82F6;
+      padding: 12px 14px; border-radius: 8px; font-size: 13.5px; color: #DBEAFE; margin-top: 10px;
+    }
+    .cta-box {
+      background: linear-gradient(135deg, #131D31 0%, #15181F 100%);
+      border: 1px solid rgba(59, 130, 246, 0.45); border-radius: 16px;
+      padding: 22px; text-align: center; margin-top: 28px;
+    }
+    .btn {
+      display: inline-block; background: #2563EB; color: #FFFFFF; font-weight: 800;
+      padding: 11px 22px; border-radius: 10px; font-size: 14px; margin-top: 12px;
+    }
+    footer {
+      margin-top: 40px; padding-top: 20px; border-top: 1px solid #232833;
+      text-align: center; font-size: 12.5px; color: #6B7280;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="index.html"><img src="icon.png" alt="Taktika" /><span>Taktika AI</span></a>
+      <div style="display:flex; gap:16px; font-size:13.5px; font-weight:700;">
+        <a href="index.html">⚽ Canlı Bülten</a>
+        <a href="index.html#simulator">⚡ Simülatör</a>
+        <a href="index.html#kadro">🏟️ Kadro Kur</a>
+        <a href="about.html">Hakkımızda</a>
+      </div>
+    </header>
+
+    <h1>📚 Futbol Veri Bilimi &amp; Taktik Rehberi</h1>
+    <p class="lead">
+      Modern futbolda yalnızca skora bakmak artık yeterli değil. Taktika AI'ın arkasındaki istatistiksel kavramları, saha içi diziliş prensiplerini ve veri okuma yöntemlerini bu rehberde sade bir dille derledik.
+    </p>
+
+    <nav class="toc">
+      <a href="#xg">1. xG (Beklenen Gol) Nedir?</a>
+      <a href="#dixon-coles">2. Dixon-Coles Modeli</a>
+      <a href="#lig-istatistik">3. Süper Lig Tempo, Korner &amp; Kart</a>
+      <a href="#dizilisler">4. 4-3-3 vs 4-2-3-1 vs 3-5-2</a>
+      <a href="#monte-carlo">5. Monte Carlo Simülasyonu</a>
+    </nav>
+
+    <article id="xg">
+      <h2>1. xG (Expected Goals / Beklenen Gol) Nedir ve Nasıl Okunur?</h2>
+      <p>
+        <strong>xG (Beklenen Gol)</strong>, bir takımın veya futbolcunun çektiği şutların tarihsel verilere göre gol olma olasılığını 0 ile 1 arasında ölçen modern futbol metriğidir. Örneğin ceza sahası dışından kalabalık bir savunmanın arasından çekilen şutun xG değeri <code>0.04</code> iken, altıpas içinden boş kaleye vurulan bir şutun xG değeri <code>0.78</code> olabilir.
+      </p>
+      <h3>xG Neden Skor Tabelasından Daha Fazla Bilgi Verir?</h3>
+      <ul>
+        <li><strong>Performans Sürekliliği:</strong> Bir takım 1-0 kaybettiği bir maçta <code>2.35 xG</code> üretip rakibine yalnızca <code>0.45 xG</code> verdiyse, oyun olarak üstün olduğunu ve sonraki haftalarda galibiyet serisi yakalama ihtimalinin yüksek olduğunu gösterir.</li>
+        <li><strong>Bitiricilik Kalitesi:</strong> Sezon boyunca <code>8.0 xG</code> pozisyondan <code>12 gol</code> çıkaran bir forvet, ortalamanın üzerinde bitiricilik sergiliyor demektir.</li>
+        <li><strong>Savunma Direnci (xGA):</strong> Rakibe verilen beklenen gol (xGA) değeri düşük olan takımlar, kaleci formuna bağımlı olmadan istikrarlı puan toplar.</li>
+      </ul>
+      <div class="callout">
+        <strong>Taktika İpucu:</strong> Bir maçta iki takımın toplam xG beklentisi <code>2.85</code> üzerindeyse açık ve tempolu bir oyun, <code>2.10</code> altındaysa daha kontrollü ve savunma ağırlıklı bir mücadele beklenir.
+      </div>
+    </article>
+
+    <article id="dixon-coles">
+      <h2>2. Dixon-Coles Futbol İstatistik Modeli Nasıl Çalışır?</h2>
+      <p>
+        Klasik Poisson dağılımı, iki takımın gol sayılarını birbirinden tamamen bağımsız varsayar. Ancak gerçek futbolda özellikle <strong>0-0, 1-0, 0-1 ve 1-1</strong> gibi düşük skorlu karşılaşmalarda takımlar taktiksel olarak skoru korumaya yöneldiği için bu skorlar saf Poisson tahmininden biraz daha sık gerçekleşir.
+      </p>
+      <p>
+        1997 yılında Mark Dixon ve Stuart Coles tarafından geliştirilen <strong>Dixon-Coles modeli</strong>, düşük skor korelasyon katsayısı (<code>&rho;</code>) ve zaman ağırlıklı son maç formu ekleyerek futbol maçlarının skor dağılımını çok daha gerçekçi hale getirir.
+      </p>
+      <h3>Taktika AI Motorunda Hangi Parametreler Hesaplanır?</h3>
+      <ul>
+        <li><strong>Hücum Gücü &amp; Savunma Zafiyeti:</strong> Takımların lig ortalamasına kıyasla attığı ve yediği gol oranları.</li>
+        <li><strong>Ev Sahibi &amp; Derbi Dengelemesi:</strong> Normal lig maçlarında ev sahibi avantajı etkili olurken, derbilerde psikolojik denge nedeniyle bu fark daralır ve kart beklentisi artar.</li>
+        <li><strong>Dinlenme Süresi (Fikstür Yorgunluğu):</strong> 3–4 gün önce Avrupa veya kupa maçı oynayan takımlarda tempo ve hücum verimliliği düşebilir.</li>
+        <li><strong>Lig Bazlı Öz-Kalibrasyon:</strong> Biten her karşılaşmanın gerçek skoru modelle kıyaslanır ve her ligin kendi gol/tempo katsayısı otomatik olarak güncellenir.</li>
+      </ul>
+    </article>
+
+    <article id="lig-istatistik">
+      <h2>3. Süper Lig ve 5 Büyük Ligde Tempo, Korner, Kart &amp; Taç Dinamikleri</h2>
+      <p>
+        Her futbol liginin kendine özgü bir oyun kültürü ve hakem standardı vardır. Aynı iki istatistiksel güçteki eşleşme, İngiltere Premier Lig'de ve Türkiye Süper Lig'de tamamen farklı maç içi metrikler üretebilir:
+      </p>
+      <ul>
+        <li><strong>Türkiye Süper Lig:</strong> Fiziksel temas, ikili mücadele ve duran top yoğunluğu yüksektir. Bu nedenle maç başı ortalama faul (<code>25–28</code>), sarı kart (<code>4.4+</code>) ve taç sayısı Avrupa ortalamasının üzerindedir.</li>
+        <li><strong>İngiltere Premier Lig &amp; Bundesliga:</strong> Geçiş oyunu ve kanat bindirmeleri çok hızlıdır. Toplam şut ve korner ortalamaları yüksek seyreder.</li>
+        <li><strong>İtalya Serie A &amp; İspanya La Liga:</strong> Taktik disiplin ve topa sahip olma odaklı oyun nedeniyle orta saha mücadelesi belirleyicidir; derbilerde kart eşikleri hızla yükselir.</li>
+        <li><strong>Japonya J1/J2 ve Güney Kore K-Lig:</strong> Yüksek koşu mesafesi ve disiplinli takım savunması öne çıkar; maçların ikinci yarılarında tempo belirgin şekilde artar.</li>
+      </ul>
+    </article>
+
+    <article id="dizilisler">
+      <h2>4. 4-3-3 mü, 4-2-3-1 mi, 3-5-2 mi? Modern Futbol Diziliş Rehberi</h2>
+      <p>
+        Bir teknik direktörün seçtiği saha dizilişi, yalnızca kağıt üzerindeki dizilim değil; topa sahipken ve topsuz oyunda alan paylaşımı stratejisidir. <a href="index.html#kadro">Taktika Kadro Kur</a> aracında en çok tercih edilen 4 dizilişin temel farkları şöyledir:
+      </p>
+      <ul>
+        <li><strong>4-3-3 (Baskı ve Kanat Genişliği):</strong> Üçlü orta saha merkezde top kontrolü sağlarken, iki hızlı kanat oyuncusu rakip bekleri genişletir. Yüksek pres yapan modern takımların bir numaralı tercihidir.</li>
+        <li><strong>4-2-3-1 (Denge ve 10 Numara Yaratıcılığı):</strong> Çift ön libero (6 numara) savunma önünü güvenceye alır; 10 numara pozisyonundaki oyun kurucu forvet arkasında kilit pas üretir. Süper Lig'de en yaygın sistemdir.</li>
+        <li><strong>4-4-2 (Klasik Çift Forvet):</strong> Ceza sahası içinde iki bitirici ile rakip stoperleri sürekli meşgul eder; iki kompakt dörtlü blokla alan savunması yapmaya çok uygundur.</li>
+        <li><strong>3-5-2 (Kanat Bek Dominasyonu):</strong> Üç stoperle savunma güvenliğini korurken kanat bekler tüm çizgiyi kullanır ve orta sahada sayısal üstünlük kurulur.</li>
+      </ul>
+    </article>
+
+    <article id="monte-carlo">
+      <h2>5. 100x ve 1.000x Monte Carlo Futbol Simülasyonu Nedir?</h2>
+      <p>
+        Futbol tek maçlık sürprizlere açık bir spordur; bazen <code>0.30 xG</code> üreten bir takım 90+4'te tek şutla maçı kazanabilir. Bu rastlantısallığı anlamak için istatistik bilimi <strong>Monte Carlo simülasyonu</strong> kullanır.
+      </p>
+      <p>
+        Taktika AI'daki <a href="index.html#simulator">100x Maç Simülatörü</a> ve <a href="index.html#puan">1.000x Şampiyonluk Simülatörü</a>, aynı karşılaşmayı veya ligin kalan haftalarını yüzlerce/binlerce kez oynatarak "şans faktörünü" eler ve gerçek olasılık dağılımını (en sık çıkan skor, şampiyonluk yüzdesi ve düşme riski) ortaya çıkarır.
+      </p>
+    </article>
+
+    <div class="cta-box">
+      <h2 style="font-size:20px; font-weight:900; color:#FFFFFF;">Verileri Canlı Maçlar Üzerinde Hemen Dene!</h2>
+      <p style="font-size:13.5px; color:#9CA3AF; margin-top:6px;">
+        Canlı skor bülteni, 100x derbi simülatörü, 1v1 oyuncu karşılaştırma ve 1.000x şampiyonluk simülasyonu tamamen ücretsiz.
+      </p>
+      <a class="btn" href="index.html">⚽ Canlı Bültene Git</a>
+    </div>
+
+    <footer>
+      <p>
+        <a href="index.html">Ana Sayfa</a> ·
+        <a href="about.html">Hakkımızda</a> ·
+        <a href="contact.html">İletişim</a> ·
+        <a href="privacy.html">Gizlilik Politikası</a> ·
+        <a href="terms.html">Kullanım Koşulları</a>
+      </p>
+      <p style="margin-top:8px;">© 2026 Taktika AI (taktikaai.com). Tüm hakları saklıdır.</p>
+    </footer>
+  </div>
+</body>
+</html>
