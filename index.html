@@ -3,9 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Taktika — Yapay Zeka Futbol Analiz & Canlı Skor</title>
-  <meta name="description" content="Süper Lig, 5 Büyük Lig ve alt liglerde canlı skor, yeşil saha İlk 11 & oyuncu reytingleri, Dixon-Coles xG motoru ve Taktika AI maç analizi." />
+  <title>Taktika AI — Yapay Zeka Futbol Analiz &amp; Canlı Skor</title>
+  <meta name="description" content="Süper Lig, 5 Büyük Lig ve dünya liglerinde canlı skor, resmi/muhtemel İlk 11, oyuncu kariyerleri, Dixon-Coles xG motoru ve Taktika AI maç analizi." />
+  <link rel="canonical" href="https://taktikaai.com/" />
+  <meta property="og:title" content="Taktika AI — Canlı Skor, İlk 11 &amp; Yapay Zeka Futbol Analizi" />
+  <meta property="og:description" content="Canlı skor bülteni, 90' maç simülatörü, güncel kadro kurucu ve Dixon-Coles xG analizi." />
+  <meta property="og:url" content="https://taktikaai.com/" />
+  <meta property="og:type" content="website" />
   <link rel="icon" type="image/png" href="icon.png" />
+  <!-- Google AdSense: Hesabın açıldığında verilen ca-pub-XXXXXXXXXXXXXXXX kodunu buraya yapıştır -->
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     html { scroll-behavior: smooth; }
@@ -474,9 +480,9 @@
         <a href="#bulten">Canlı Bülten</a>
         <a href="#simulator">Simülatör</a>
         <a href="#kadro">Kadro Kur</a>
-        <a href="#kuponlar">Kuponlar</a>
-        <a href="#planlar">Planlar</a>
-        <a href="privacy.html">Gizlilik</a>
+        <a href="#kuponlar">Analizler</a>
+        <a href="about.html">Hakkımızda</a>
+        <a href="contact.html">İletişim</a>
         <a class="nav-x" href="https://x.com/taktikaapp" target="_blank">𝕏 @taktikaapp</a>
       </nav>
     </header>
@@ -894,14 +900,31 @@
     </section>
 
     <footer>
-      <div class="links">
+      <div class="links" style="flex-wrap:wrap;">
+        <a href="about.html">Hakkımızda</a>
+        <a href="contact.html">İletişim</a>
         <a href="privacy.html">Gizlilik Politikası</a>
+        <a href="terms.html">Kullanım Koşulları &amp; Çerezler</a>
         <a href="https://x.com/taktikaapp" target="_blank">𝕏 @taktikaapp</a>
       </div>
-      <p>18+ | Taktika bir yapay zeka destekli spor istatistik ve maç analiz platformudur; kesin kazanç vaat etmez.</p>
-      <p style="margin-top:6px;">© 2026 Taktika. Tüm hakları saklıdır.</p>
+      <p>18+ | Taktika AI (taktikaai.com) bir yapay zeka destekli spor istatistik ve maç analiz platformudur; bahis oynatmaz ve kesin sonuç vaat etmez.</p>
+      <p style="margin-top:6px;">© 2026 Taktika AI. Tüm hakları saklıdır.</p>
     </footer>
   </div>
+
+  <!-- ÇEREZ BİLDİRİM ÇUBUĞU (ADSENSE & KVKK/GDPR UYUMLU) -->
+  <div id="cookieBar" style="display:none; position:fixed; bottom:14px; left:50%; transform:translateX(-50%); width:calc(100% - 28px); max-width:720px; background:#151B28; border:1px solid #2D374D; border-radius:14px; padding:12px 16px; z-index:90; box-shadow:0 16px 40px rgba(0,0,0,0.6); align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+    <div style="font-size:12px; color:#D1D5DB; flex:1; min-width:220px;">
+      🍪 Deneyimini iyileştirmek ve sitemizi ücretsiz sunmak için çerezler kullanıyoruz. <a href="terms.html">Çerez Politikası</a>
+    </div>
+    <button type="button" class="btn btn-primary" style="padding:7px 14px; font-size:12px;" onclick="localStorage.setItem('taktika_cookie_ok','1'); document.getElementById('cookieBar').style.display='none';">Kabul Et</button>
+  </div>
+  <script>
+    if (!localStorage.getItem('taktika_cookie_ok')) {
+      const cb = document.getElementById('cookieBar');
+      if (cb) cb.style.display = 'flex';
+    }
+  </script>
 
   <!-- MAÇ DETAY MODALI -->
   <div id="mdBackdrop" class="md-backdrop" onclick="if(event.target===this) closeMatchDetailModal()">
@@ -1188,7 +1211,7 @@
       const missingArr = [...simHomeOut, ...simAwayOut];
       const missingLine = missingArr.length ? `\n🚑 Eksikler: ${missingArr.map(shortPlayerName).join(", ")}` : "";
 
-      lastSimSummary = `⚡ Taktika AI Maç Simülasyonu\n🏆 ${m.league}\n🏟️ ${m.homeTeam.name} ${hg} - ${ag} ${m.awayTeam.name}\n⚽ Goller: ${goalsLine}${redLine}${missingLine}\n📊 xG: ${homeXg.toFixed(2)} - ${awayXg.toFixed(2)} | MS1 %${pHome} · X %${pDraw} · MS2 %${pAway}\n🔗 Sen de simüle et: https://taktika-web.netlify.app/#simulator (@taktikaapp)`;
+      lastSimSummary = `⚡ Taktika AI Maç Simülasyonu\n🏆 ${m.league}\n🏟️ ${m.homeTeam.name} ${hg} - ${ag} ${m.awayTeam.name}\n⚽ Goller: ${goalsLine}${redLine}${missingLine}\n📊 xG: ${homeXg.toFixed(2)} - ${awayXg.toFixed(2)} | MS1 %${pHome} · X %${pDraw} · MS2 %${pAway}\n🔗 Sen de simüle et: https://taktikaai.com/#simulator (@taktikaapp)`;
     }
 
     document.getElementById("simRunBtn")?.addEventListener("click", runWebSimulation);
@@ -2093,7 +2116,7 @@
       const teamLabel = sel.options[sel.selectedIndex].text;
       const formKey = document.getElementById("lineupFormSelect").value;
       const list = currentXI.map((p, i) => `${i + 1}. ${p.name}`).join("\n");
-      const text = `🏟️ Benim ${teamLabel} İlk 11'im (${formKey})\n\n${list}\n\n🔗 Sen de kadronu kur: https://taktika-web.netlify.app/#kadro (@taktikaapp)`;
+      const text = `🏟️ Benim ${teamLabel} İlk 11'im (${formKey})\n\n${list}\n\n🔗 Sen de kadronu kur: https://taktikaai.com/#kadro (@taktikaapp)`;
       navigator.clipboard?.writeText(text);
       const btn = document.getElementById("lineupCopyBtn");
       btn.textContent = "✓ Kopyalandı!";
@@ -2155,7 +2178,7 @@
 
       // Alt marka imzası
       ctx.textAlign = "center"; ctx.fillStyle = "#9CA3AF"; ctx.font = "700 20px 'Segoe UI', sans-serif";
-      ctx.fillText("taktika-web.netlify.app  •  𝕏 @taktikaapp", 450, 1152);
+      ctx.fillText("taktikaai.com  •  𝕏 @taktikaapp", 450, 1152);
 
       const link = document.createElement("a");
       link.download = `taktika-${teamLabel.toLowerCase().replace(/\s+/g, "-")}-ilk11.png`;
