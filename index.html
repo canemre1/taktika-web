@@ -552,6 +552,28 @@
       padding: 10px 12px; border-radius: 10px; font-size: 13px; outline: none;
     }
     .chat-input:focus { border-color: #3B82F6; }
+
+    /* ARENA: 1v1 OYUNCU VS, SEZON TAHMİNİ, QUİZ & PROFİLİM */
+    .arena-subtabs { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 16px; }
+    .vs-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; }
+    @media (max-width: 720px) { .vs-grid { grid-template-columns: 1fr; } }
+    .vs-card {
+      background: #0C0E12; border: 1px solid #232833; border-radius: 14px; padding: 14px; text-align: center;
+    }
+    .vs-stat-row {
+      display: grid; grid-template-columns: 64px 1fr 64px; align-items: center;
+      gap: 10px; margin-bottom: 9px; font-size: 12.5px; font-weight: 800;
+    }
+    .quiz-opt {
+      width: 100%; text-align: left; background: #0C0E12; border: 1px solid #2B313F;
+      color: #F3F4F6; padding: 11px 14px; border-radius: 10px; font-size: 13px;
+      font-weight: 700; cursor: pointer; margin-bottom: 8px; transition: 0.14s;
+    }
+    .quiz-opt:hover { border-color: #3B82F6; background: #151C2B; }
+    .quiz-opt.correct { border-color: #22C55E; background: rgba(34,197,94,0.18); color: #4ADE80; }
+    .quiz-opt.wrong { border-color: #EF4444; background: rgba(239,68,68,0.18); color: #FCA5A5; }
+    .pred-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 720px) { .pred-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -566,19 +588,20 @@
         <a href="#puan" data-view-link="puan" onclick="switchWebView('puan'); return false;">Puan Durumu</a>
         <a href="#simulator" data-view-link="simulator" onclick="switchWebView('simulator'); return false;">Simülatör</a>
         <a href="#kadro" data-view-link="kadro" onclick="switchWebView('kadro'); return false;">Kadro Kur</a>
+        <a href="#arena" data-view-link="arena" onclick="switchWebView('arena'); return false;">🎮 Arena &amp; Profil</a>
         <a href="#analizler" data-view-link="analizler" onclick="switchWebView('analizler'); return false;">AI Analizleri</a>
-        <a href="about.html">Hakkımızda</a>
         <a class="nav-x" href="https://x.com/taktikaapp" target="_blank">𝕏 @taktikaapp</a>
       </nav>
     </header>
 
-    <!-- MOBİL & MASAÜSTÜ HIZLI KATEGORİ SEKMELERİ -->
+    <!-- MOBİL HIZLI KATEGORİ SEKMELERİ -->
     <div class="view-bar" id="webViewBar">
       <button type="button" class="view-pill active" data-view="bulten" onclick="switchWebView('bulten')">⚽ Canlı Bülten</button>
-      <button type="button" class="view-pill" data-view="puan" onclick="switchWebView('puan')">🏆 Puan Durumu &amp; AI Karnesi</button>
-      <button type="button" class="view-pill" data-view="simulator" onclick="switchWebView('simulator')">⚡ Maç Simülatörü</button>
-      <button type="button" class="view-pill" data-view="kadro" onclick="switchWebView('kadro')">🏟️ Kadro Kur (İlk 11)</button>
-      <button type="button" class="view-pill" data-view="analizler" onclick="switchWebView('analizler')">🎯 Günün AI Analizleri</button>
+      <button type="button" class="view-pill" data-view="puan" onclick="switchWebView('puan')">🏆 Puan Durumu</button>
+      <button type="button" class="view-pill" data-view="simulator" onclick="switchWebView('simulator')">⚡ Simülatör</button>
+      <button type="button" class="view-pill" data-view="kadro" onclick="switchWebView('kadro')">🏟️ Kadro Kur</button>
+      <button type="button" class="view-pill" data-view="arena" onclick="switchWebView('arena')">🎮 Arena &amp; Profil</button>
+      <button type="button" class="view-pill" data-view="analizler" onclick="switchWebView('analizler')">🎯 AI Analizleri</button>
     </div>
 
     <div class="view-pane active" data-pane="bulten">
@@ -865,6 +888,116 @@
       </div>
     </section>
     </div><!-- /view-pane kadro -->
+
+    <!-- 2.5 ARENA & PROFİLİM (1v1 OYUNCU VS, SEZON SONU TAHMİNİM, GÜNLÜK QUİZ) -->
+    <div class="view-pane" data-pane="arena">
+    <section id="arena" class="block">
+      <h2 class="section-title">🎮 Taktika Arena &amp; Profilim</h2>
+      <p class="section-sub">Oyuncuları 1v1 karşılaştır, kendi Süper Lig sezon sonu tahminini kaydet, günlük futbol testini çöz ve PNG indirip X'te paylaş!</p>
+
+      <!-- KULLANICI PROFİL & KAYITLI TAHMİN ÖZET KARTI -->
+      <div class="tool-box" style="margin-bottom:16px; background:linear-gradient(135deg, #121B30 0%, #15181F 100%); border-color:rgba(59,130,246,0.45);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:46px; height:46px; border-radius:14px; background:#2563EB; display:flex; align-items:center; justify-content:center; font-size:22px;">👤</div>
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong id="arenaProfileNick" style="font-size:16px; color:#FFFFFF;">Taktika Taraftarı</strong>
+                <button type="button" class="mini-sim-btn" onclick="editArenaNick()">✏️ Ad Değiştir</button>
+              </div>
+              <div id="arenaProfileStats" style="font-size:12px; color:#93C5FD; margin-top:2px;">🏆 0 TaktikaPuan · Quiz En İyi: -/5</div>
+            </div>
+          </div>
+          <div id="arenaSavedPredBadge" style="font-size:12px; color:#D1D5DB; background:#0C0E12; border:1px solid #232833; padding:8px 12px; border-radius:10px;">
+            📋 Henüz sezon sonu tahmini kaydetmedin.
+          </div>
+        </div>
+      </div>
+
+      <div class="arena-subtabs">
+        <button type="button" class="day-tab active" data-arena="vs" onclick="switchArenaTab('vs')">⚔️ 1v1 Oyuncu Karşılaştır</button>
+        <button type="button" class="day-tab" data-arena="pred" onclick="switchArenaTab('pred')">📋 Sezon Sonu Tahminim</button>
+        <button type="button" class="day-tab" data-arena="quiz" onclick="switchArenaTab('quiz')">🧠 Günün 5 Soruluk Testi</button>
+      </div>
+
+      <!-- ALT SEKME 1: 1v1 OYUNCU KARŞILAŞTIR -->
+      <div id="arenaPaneVs" class="tool-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+          <strong style="font-size:15px; color:#FFFFFF;">⚔️ 1v1 Oyuncu Karşılaştır (Canlı Sezon Verisi)</strong>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="mini-sim-btn" onclick="presetVs('Galatasaray|Süper Lig','Fenerbahce|Süper Lig')">🔥 GS vs FB</button>
+            <button type="button" class="mini-sim-btn" onclick="presetVs('Real Madrid|La Liga','Barcelona|La Liga')">🔥 Real vs Barça</button>
+            <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:12px;" onclick="downloadVsPng()">📸 VS Kartı PNG İndir</button>
+          </div>
+        </div>
+        <div class="vs-grid" style="margin-bottom:16px;">
+          <div class="vs-card">
+            <div style="font-size:11px; font-weight:800; color:#60A5FA; margin-bottom:6px;">OYUNCU 1</div>
+            <select id="vsTeam1" class="tool-select" style="width:100%; margin-bottom:8px;"></select>
+            <select id="vsPlayer1" class="tool-select" style="width:100%;"></select>
+          </div>
+          <div style="text-align:center; font-size:24px; font-weight:900; color:#60A5FA;">VS</div>
+          <div class="vs-card">
+            <div style="font-size:11px; font-weight:800; color:#4ADE80; margin-bottom:6px;">OYUNCU 2</div>
+            <select id="vsTeam2" class="tool-select" style="width:100%; margin-bottom:8px;"></select>
+            <select id="vsPlayer2" class="tool-select" style="width:100%;"></select>
+          </div>
+        </div>
+        <div id="vsCompareBoard" style="background:#0C0E12; border:1px solid #232833; border-radius:14px; padding:16px;">
+          <div style="text-align:center; color:#9CA3AF; font-size:13px;">⏳ Oyuncu istatistikleri yükleniyor...</div>
+        </div>
+      </div>
+
+      <!-- ALT SEKME 2: BENİM SEZON SONU TAHMİNİM -->
+      <div id="arenaPanePred" class="tool-box" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+          <div>
+            <strong style="font-size:15px; color:#FFFFFF;">📋 Benim Süper Lig Sezon Sonu Tahminim</strong>
+            <div style="font-size:12px; color:#9CA3AF;">Tahminin profiline kaydedilir; sezon sonu geldiğinde geri dönüp kontrol edebilirsin!</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" style="padding:7px 14px; font-size:12px;" onclick="saveMySeasonPrediction()">💾 Profilime Kaydet</button>
+            <button type="button" class="btn btn-secondary" style="padding:7px 14px; font-size:12px;" onclick="downloadSeasonPredPng()">📸 PNG İndir</button>
+          </div>
+        </div>
+        <div class="pred-grid">
+          <div class="vs-card" style="text-align:left;">
+            <div style="font-size:12.5px; font-weight:900; color:#4ADE80; margin-bottom:10px;">🏆 İlk 4 (Şampiyon &amp; Avrupa)</div>
+            <label style="font-size:11.5px; color:#9CA3AF;">1. Şampiyon</label>
+            <select id="predRank1" class="tool-select" style="width:100%; margin:4px 0 10px;"></select>
+            <label style="font-size:11.5px; color:#9CA3AF;">2. Sıra</label>
+            <select id="predRank2" class="tool-select" style="width:100%; margin:4px 0 10px;"></select>
+            <label style="font-size:11.5px; color:#9CA3AF;">3. Sıra</label>
+            <select id="predRank3" class="tool-select" style="width:100%; margin:4px 0 10px;"></select>
+            <label style="font-size:11.5px; color:#9CA3AF;">4. Sıra</label>
+            <select id="predRank4" class="tool-select" style="width:100%; margin:4px 0 4px;"></select>
+          </div>
+          <div class="vs-card" style="text-align:left;">
+            <div style="font-size:12.5px; font-weight:900; color:#FCA5A5; margin-bottom:10px;">🔻 Düşecek 3 Takım</div>
+            <label style="font-size:11.5px; color:#9CA3AF;">Düşen #1</label>
+            <select id="predRel1" class="tool-select" style="width:100%; margin:4px 0 10px;"></select>
+            <label style="font-size:11.5px; color:#9CA3AF;">Düşen #2</label>
+            <select id="predRel2" class="tool-select" style="width:100%; margin:4px 0 10px;"></select>
+            <label style="font-size:11.5px; color:#9CA3AF;">Düşen #3</label>
+            <select id="predRel3" class="tool-select" style="width:100%; margin:4px 0 10px;"></select>
+            <div id="predSaveMsg" style="margin-top:10px; font-size:12px; font-weight:800; color:#4ADE80; display:none;">✓ Tahminin profiline kaydedildi! (+50 TaktikaPuan)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALT SEKME 3: GÜNÜN 5 SORULUK FUTBOL BİLGİ TESTİ -->
+      <div id="arenaPaneQuiz" class="tool-box" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+          <div>
+            <strong style="font-size:15px; color:#FFFFFF;">🧠 Günün 5 Soruluk Futbol Bilgi Düellosu</strong>
+            <div style="font-size:12px; color:#9CA3AF;">Her doğru cevap +20 TaktikaPuan kazandırır ve profiline işlenir!</div>
+          </div>
+          <span id="quizProgressPill" class="phone-pill">Soru 1 / 5</span>
+        </div>
+        <div id="quizBodyBox"></div>
+      </div>
+    </section>
+    </div><!-- /view-pane arena -->
 
     <!-- GÜNÜN OTOMATİK 3 TAKTİKA AI KOMBİNİ (CANLI VERİDEN HER GÜN GÜNCELLENİR) -->
     <div class="view-pane" data-pane="analizler">
@@ -1808,7 +1941,7 @@
     // ====== SEKMELİ GÖRÜNÜM YÖNETİCİSİ & OTOMATİK GÜNLÜK AI KOMBİNLERİ ======
     function switchWebView(viewName) {
       const normalized = (viewName === "kuponlar" || viewName === "planlar" || viewName === "ozellikler") ? "analizler" : viewName;
-      const valid = ["bulten", "puan", "simulator", "kadro", "analizler"].includes(normalized) ? normalized : "bulten";
+      const valid = ["bulten", "puan", "simulator", "kadro", "arena", "analizler"].includes(normalized) ? normalized : "bulten";
       document.querySelectorAll(".view-pane").forEach(p => {
         p.classList.toggle("active", p.dataset.pane === valid);
       });
@@ -1821,6 +1954,9 @@
       if (valid === "puan") {
         loadStandingsTab(activeStandingsLeague);
         loadCalibrationBoard();
+      }
+      if (valid === "arena") {
+        initArenaOnce();
       }
       if (history.replaceState) history.replaceState(null, "", `#${valid}`);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2081,6 +2217,459 @@
           </div>
         `;
       }).join("");
+    }
+
+    // ====== ARENA & PROFİLİM (1v1 OYUNCU VS, SEZON TAHMİNİ, GÜNLÜK QUİZ) ======
+    let arenaInitialized = false;
+    let vsRoster1 = [];
+    let vsRoster2 = [];
+    let lastVsPair = null;
+
+    const SUPER_LIG_TEAMS = [
+      "Galatasaray", "Fenerbahçe", "Beşiktaş", "Trabzonspor", "Başakşehir",
+      "Samsunspor", "Göztepe", "Eyüpspor", "Konyaspor", "Alanyaspor",
+      "Antalyaspor", "Çaykur Rizespor", "Kasımpaşa", "Gaziantep FK",
+      "Kayserispor", "Kocaelispor", "Gençlerbirliği", "Erzurum BB", "Çorum FK"
+    ];
+
+    const ARENA_QUIZ_POOL = [
+      { q: "UEFA Kupası'nı 2000 yılında namağlup kazanan Türk kulübü hangisidir?", opts: ["Fenerbahçe", "Galatasaray", "Beşiktaş", "Trabzonspor"], ans: 1 },
+      { q: "Süper Lig tarihinde bir sezonda en çok gol atan yabancı oyuncu rekoru (35 gol) kime aittir?", opts: ["Alex de Souza", "Mbaye Diagne", "Mauro Icardi", "Mario Gomez"], ans: 1 },
+      { q: "Şampiyonlar Ligi tarihinde en çok şampiyonluk yaşayan kulüp hangisidir?", opts: ["AC Milan", "Bayern Münih", "Liverpool", "Real Madrid"], ans: 3 },
+      { q: "2002 Dünya Kupası'nda Türkiye'yi yarı finale taşıyan teknik direktör kimdir?", opts: ["Fatih Terim", "Şenol Güneş", "Mustafa Denizli", "Ersun Yanal"], ans: 1 },
+      { q: "Premier Lig'de 2003-04 sezonunu yenilgisiz ('Invincibles') tamamlayan takım hangisidir?", opts: ["Manchester United", "Chelsea", "Arsenal", "Manchester City"], ans: 2 },
+      { q: "Beşiktaş'ın 'Namağlup Şampiyon' unvanını aldığı sezon hangisidir?", opts: ["1991-92", "2002-03", "2015-16", "2020-21"], ans: 0 },
+      { q: "Ballon d'Or ödülünü tarihte en çok kazanan futbolcu kimdir?", opts: ["Cristiano Ronaldo", "Lionel Messi", "Johan Cruyff", "Michel Platini"], ans: 1 },
+      { q: "Fenerbahçe'nin 2007-08 sezonunda Şampiyonlar Ligi çeyrek finalinde karşılaştığı rakip hangisidir?", opts: ["Arsenal", "Chelsea", "Liverpool", "Inter"], ans: 1 },
+      { q: "Trabzonspor'un 38 yıl aradan sonra şampiyon olduğu sezon hangisidir?", opts: ["2019-20", "2020-21", "2021-22", "2022-23"], ans: 2 },
+      { q: "UEFA Şampiyonlar Ligi'nde tüm zamanların en golcü futbolcusu kimdir?", opts: ["Lionel Messi", "Robert Lewandowski", "Cristiano Ronaldo", "Karim Benzema"], ans: 2 },
+    ];
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizLocked = false;
+    let todayQuiz = [];
+
+    function getArenaPoints() {
+      return parseInt(localStorage.getItem("taktika_web_points") || "0", 10) || 0;
+    }
+    function addArenaPoints(pts) {
+      const cur = getArenaPoints() + pts;
+      localStorage.setItem("taktika_web_points", String(cur));
+      renderArenaProfile();
+    }
+
+    function renderArenaProfile() {
+      const nick = localStorage.getItem("taktika_web_nick") || ("Taraftar" + Math.floor(100 + Math.random() * 899));
+      localStorage.setItem("taktika_web_nick", nick);
+      const pts = getArenaPoints();
+      const bestQuiz = localStorage.getItem("taktika_web_quiz_best") || "-";
+      const nickEl = document.getElementById("arenaProfileNick");
+      const statsEl = document.getElementById("arenaProfileStats");
+      const predEl = document.getElementById("arenaSavedPredBadge");
+      if (nickEl) nickEl.textContent = nick;
+      if (statsEl) statsEl.textContent = `🏆 ${pts} TaktikaPuan · Günlük Test En İyi: ${bestQuiz}/5`;
+
+      const rawPred = localStorage.getItem("taktika_my_season_pred");
+      if (predEl) {
+        if (rawPred) {
+          try {
+            const p = JSON.parse(rawPred);
+            predEl.innerHTML = `🏆 Şampiyon Tahminin: <strong style="color:#4ADE80;">${p.r1}</strong> · İlk 4: ${p.r2}, ${p.r3}, ${p.r4} · 🔻 ${p.rel1}, ${p.rel2}, ${p.rel3}`;
+          } catch (_) {}
+        } else {
+          predEl.textContent = "📋 Henüz sezon sonu tahmini kaydetmedin.";
+        }
+      }
+    }
+
+    function editArenaNick() {
+      const cur = localStorage.getItem("taktika_web_nick") || "Taktika Taraftarı";
+      const next = prompt("Profil & Maç Sohbeti takma adını yaz:", cur);
+      if (next && next.trim().length >= 2) {
+        localStorage.setItem("taktika_web_nick", next.trim().slice(0, 22));
+        renderArenaProfile();
+      }
+    }
+
+    function switchArenaTab(tab) {
+      document.querySelectorAll("[data-arena]").forEach(b => b.classList.toggle("active", b.dataset.arena === tab));
+      document.getElementById("arenaPaneVs").style.display = tab === "vs" ? "block" : "none";
+      document.getElementById("arenaPanePred").style.display = tab === "pred" ? "block" : "none";
+      document.getElementById("arenaPaneQuiz").style.display = tab === "quiz" ? "block" : "none";
+    }
+
+    function initArenaOnce() {
+      renderArenaProfile();
+      if (arenaInitialized) return;
+      arenaInitialized = true;
+
+      // 1. 1v1 Oyuncu VS dropdownları
+      const t1 = document.getElementById("vsTeam1");
+      const t2 = document.getElementById("vsTeam2");
+      if (t1 && t2) {
+        const opts = CUSTOM_SIM_TEAMS.map(t => `<option value="${t.key}">${t.name} (${t.league})</option>`).join("");
+        t1.innerHTML = opts;
+        t2.innerHTML = opts;
+        t1.value = "Galatasaray|Süper Lig";
+        t2.value = "Fenerbahce|Süper Lig";
+        t1.addEventListener("change", () => loadVsTeam(1));
+        t2.addEventListener("change", () => loadVsTeam(2));
+        document.getElementById("vsPlayer1")?.addEventListener("change", renderVsBoard);
+        document.getElementById("vsPlayer2")?.addEventListener("change", renderVsBoard);
+        loadVsTeam(1);
+        loadVsTeam(2);
+      }
+
+      // 2. Sezon Sonu Tahmini dropdownları
+      const selIds = ["predRank1", "predRank2", "predRank3", "predRank4", "predRel1", "predRel2", "predRel3"];
+      const teamOpts = SUPER_LIG_TEAMS.map(t => `<option value="${t}">${t}</option>`).join("");
+      selIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = teamOpts;
+      });
+      const saved = localStorage.getItem("taktika_my_season_pred");
+      if (saved) {
+        try {
+          const p = JSON.parse(saved);
+          document.getElementById("predRank1").value = p.r1 || "Galatasaray";
+          document.getElementById("predRank2").value = p.r2 || "Fenerbahçe";
+          document.getElementById("predRank3").value = p.r3 || "Beşiktaş";
+          document.getElementById("predRank4").value = p.r4 || "Trabzonspor";
+          document.getElementById("predRel1").value = p.rel1 || "Kayserispor";
+          document.getElementById("predRel2").value = p.rel2 || "Erzurum BB";
+          document.getElementById("predRel3").value = p.rel3 || "Çorum FK";
+        } catch (_) {}
+      } else {
+        document.getElementById("predRank1").value = "Galatasaray";
+        document.getElementById("predRank2").value = "Fenerbahçe";
+        document.getElementById("predRank3").value = "Beşiktaş";
+        document.getElementById("predRank4").value = "Trabzonspor";
+        document.getElementById("predRel1").value = "Kayserispor";
+        document.getElementById("predRel2").value = "Erzurum BB";
+        document.getElementById("predRel3").value = "Çorum FK";
+      }
+
+      // 3. Günün 5 soruluk testi
+      const daySeed = new Date().getDate();
+      todayQuiz = [];
+      for (let i = 0; i < 5; i++) {
+        todayQuiz.push(ARENA_QUIZ_POOL[(daySeed + i * 2) % ARENA_QUIZ_POOL.length]);
+      }
+      quizIdx = 0;
+      quizScore = 0;
+      renderQuizStep();
+    }
+
+    function presetVs(k1, k2) {
+      document.getElementById("vsTeam1").value = k1;
+      document.getElementById("vsTeam2").value = k2;
+      loadVsTeam(1);
+      loadVsTeam(2);
+    }
+
+    async function loadVsTeam(side) {
+      const val = document.getElementById(side === 1 ? "vsTeam1" : "vsTeam2")?.value || "Galatasaray|Süper Lig";
+      const [apiName, league] = val.split("|");
+      const pSel = document.getElementById(side === 1 ? "vsPlayer1" : "vsPlayer2");
+      if (pSel) pSel.innerHTML = `<option>Yükleniyor...</option>`;
+
+      const roster = await fetchTeamRosterCached(apiName, league);
+      const nonGk = roster.filter(p => (p.position || "").toLowerCase() !== "kaleci");
+      const list = (nonGk.length ? nonGk : roster).sort((a, b) => ((b.goals || 0) * 3 + (b.appearances || 0)) - ((a.goals || 0) * 3 + (a.appearances || 0)));
+
+      if (side === 1) vsRoster1 = list;
+      else vsRoster2 = list;
+
+      if (pSel) {
+        pSel.innerHTML = list.map((p, i) => `<option value="${i}">${p.name} (${p.position} · ${p.goals || 0}G ${p.assists || 0}A)</option>`).join("");
+      }
+      renderVsBoard();
+    }
+
+    function calcPlayerPower(p) {
+      const app = p.appearances || 0;
+      const g = p.goals || 0;
+      const a = p.assists || 0;
+      return Math.min(99, Math.max(62, Math.round(68 + g * 2.4 + a * 1.6 + Math.min(15, app) * 0.6)));
+    }
+
+    function renderVsBoard() {
+      const board = document.getElementById("vsCompareBoard");
+      if (!board) return;
+      const p1 = vsRoster1[parseInt(document.getElementById("vsPlayer1")?.value, 10) || 0];
+      const p2 = vsRoster2[parseInt(document.getElementById("vsPlayer2")?.value, 10) || 0];
+      if (!p1 || !p2) return;
+
+      const t1Name = CUSTOM_SIM_TEAMS.find(t => t.key === document.getElementById("vsTeam1")?.value)?.name || "";
+      const t2Name = CUSTOM_SIM_TEAMS.find(t => t.key === document.getElementById("vsTeam2")?.value)?.name || "";
+
+      const pow1 = calcPlayerPower(p1), pow2 = calcPlayerPower(p2);
+      const ga1 = (p1.goals || 0) + (p1.assists || 0);
+      const ga2 = (p2.goals || 0) + (p2.assists || 0);
+      const gPerM1 = p1.appearances > 0 ? (ga1 / p1.appearances).toFixed(2) : "0.00";
+      const gPerM2 = p2.appearances > 0 ? (ga2 / p2.appearances).toFixed(2) : "0.00";
+
+      const metrics = [
+        { lbl: "Taktika Güç Skoru", v1: pow1, v2: pow2, d1: `${pow1}`, d2: `${pow2}` },
+        { lbl: "Sezon Gol", v1: p1.goals || 0, v2: p2.goals || 0, d1: `${p1.goals || 0}`, d2: `${p2.goals || 0}` },
+        { lbl: "Sezon Asist", v1: p1.assists || 0, v2: p2.assists || 0, d1: `${p1.assists || 0}`, d2: `${p2.assists || 0}` },
+        { lbl: "Toplam G+A", v1: ga1, v2: ga2, d1: `${ga1}`, d2: `${ga2}` },
+        { lbl: "Maç Başı Katkı", v1: parseFloat(gPerM1), v2: parseFloat(gPerM2), d1: gPerM1, d2: gPerM2 },
+        { lbl: "Oynadığı Maç", v1: p1.appearances || 0, v2: p2.appearances || 0, d1: `${p1.appearances || 0}`, d2: `${p2.appearances || 0}` },
+      ];
+
+      lastVsPair = { p1, p2, t1Name, t2Name, metrics };
+
+      board.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; gap:10px;">
+          <div>
+            <div style="font-size:16px; font-weight:900; color:#60A5FA;">${p1.name}</div>
+            <div style="font-size:11.5px; color:#9CA3AF;">${t1Name} · ${p1.position}${p1.age ? " · " + p1.age + " yaş" : ""}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:16px; font-weight:900; color:#4ADE80;">${p2.name}</div>
+            <div style="font-size:11.5px; color:#9CA3AF;">${t2Name} · ${p2.position}${p2.age ? " · " + p2.age + " yaş" : ""}</div>
+          </div>
+        </div>
+        ${metrics.map(mt => {
+          const sum = (mt.v1 + mt.v2) || 1;
+          const w1 = Math.round((mt.v1 / sum) * 100);
+          const w2 = 100 - w1;
+          return `
+            <div class="vs-stat-row">
+              <div style="color:${mt.v1 >= mt.v2 ? "#60A5FA" : "#9CA3AF"};">${mt.d1}</div>
+              <div>
+                <div style="text-align:center; font-size:11px; color:#9CA3AF; margin-bottom:4px;">${mt.lbl}</div>
+                <div class="md-stat-bars">
+                  <div class="md-st-bar"><div style="width:${w1}%; height:100%; background:#3B82F6; margin-left:auto;"></div></div>
+                  <div class="md-st-bar"><div style="width:${w2}%; height:100%; background:#22C55E;"></div></div>
+                </div>
+              </div>
+              <div style="text-align:right; color:${mt.v2 >= mt.v1 ? "#4ADE80" : "#9CA3AF"};">${mt.d2}</div>
+            </div>
+          `;
+        }).join("")}
+      `;
+    }
+
+    function downloadVsPng() {
+      if (!lastVsPair) return;
+      const { p1, p2, t1Name, t2Name, metrics } = lastVsPair;
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1080;
+      const ctx = canvas.getContext("2d");
+
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+      bg.addColorStop(0, "#0A0F1D");
+      bg.addColorStop(1, "#111A2E");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1080);
+      ctx.fillStyle = "#2563EB";
+      ctx.fillRect(0, 0, 1080, 12);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#60A5FA";
+      ctx.font = "900 28px 'Segoe UI', sans-serif";
+      ctx.fillText("⚔️ TAKTİKA AI • 1v1 OYUNCU KARŞILAŞTIRMA", 540, 96);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#60A5FA";
+      ctx.font = "900 36px 'Segoe UI', sans-serif";
+      ctx.fillText(p1.name.slice(0, 20), 80, 195);
+      ctx.fillStyle = "#9CA3AF";
+      ctx.font = "700 22px 'Segoe UI', sans-serif";
+      ctx.fillText(`${t1Name} · ${p1.position}`, 80, 232);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#4ADE80";
+      ctx.font = "900 36px 'Segoe UI', sans-serif";
+      ctx.fillText(p2.name.slice(0, 20), 1000, 195);
+      ctx.fillStyle = "#9CA3AF";
+      ctx.font = "700 22px 'Segoe UI', sans-serif";
+      ctx.fillText(`${t2Name} · ${p2.position}`, 1000, 232);
+
+      metrics.forEach((mt, idx) => {
+        const y = 320 + idx * 102;
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#9CA3AF";
+        ctx.font = "700 22px 'Segoe UI', sans-serif";
+        ctx.fillText(mt.lbl, 540, y);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = mt.v1 >= mt.v2 ? "#60A5FA" : "#D1D5DB";
+        ctx.font = "900 30px 'Segoe UI', sans-serif";
+        ctx.fillText(mt.d1, 80, y + 6);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = mt.v2 >= mt.v1 ? "#4ADE80" : "#D1D5DB";
+        ctx.font = "900 30px 'Segoe UI', sans-serif";
+        ctx.fillText(mt.d2, 1000, y + 6);
+
+        const sum = (mt.v1 + mt.v2) || 1;
+        const w1 = Math.max(12, Math.round((mt.v1 / sum) * 440));
+        const w2 = Math.max(12, Math.round((mt.v2 / sum) * 440));
+        ctx.fillStyle = "#1E2534";
+        ctx.fillRect(80, y + 22, 445, 12);
+        ctx.fillRect(555, y + 22, 445, 12);
+        ctx.fillStyle = "#3B82F6";
+        ctx.fillRect(525 - w1, y + 22, w1, 12);
+        ctx.fillStyle = "#22C55E";
+        ctx.fillRect(555, y + 22, w2, 12);
+      });
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#60A5FA";
+      ctx.font = "900 28px 'Segoe UI', sans-serif";
+      ctx.fillText("taktikaai.com   •   𝕏 @taktikaapp", 540, 1018);
+
+      const link = document.createElement("a");
+      link.download = `taktika-vs-${p1.name.toLowerCase().replace(/[^a-z0-9]/g, "")}-${p2.name.toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function saveMySeasonPrediction() {
+      const pred = {
+        r1: document.getElementById("predRank1").value,
+        r2: document.getElementById("predRank2").value,
+        r3: document.getElementById("predRank3").value,
+        r4: document.getElementById("predRank4").value,
+        rel1: document.getElementById("predRel1").value,
+        rel2: document.getElementById("predRel2").value,
+        rel3: document.getElementById("predRel3").value,
+        savedAt: new Date().toLocaleDateString("tr-TR"),
+      };
+      const firstTime = !localStorage.getItem("taktika_my_season_pred");
+      localStorage.setItem("taktika_my_season_pred", JSON.stringify(pred));
+      if (firstTime) addArenaPoints(50);
+      else renderArenaProfile();
+      const msg = document.getElementById("predSaveMsg");
+      if (msg) {
+        msg.style.display = "block";
+        setTimeout(() => { msg.style.display = "none"; }, 3000);
+      }
+    }
+
+    function downloadSeasonPredPng() {
+      saveMySeasonPrediction();
+      const p = JSON.parse(localStorage.getItem("taktika_my_season_pred") || "{}");
+      const nick = localStorage.getItem("taktika_web_nick") || "Taktika Taraftarı";
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1080;
+      const ctx = canvas.getContext("2d");
+
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+      bg.addColorStop(0, "#0A0F1D");
+      bg.addColorStop(1, "#111A2E");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1080);
+      ctx.fillStyle = "#2563EB";
+      ctx.fillRect(0, 0, 1080, 12);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#60A5FA";
+      ctx.font = "900 28px 'Segoe UI', sans-serif";
+      ctx.fillText("📋 SÜPER LİG SEZON SONU TAHMİNİM", 540, 100);
+      ctx.fillStyle = "#9CA3AF";
+      ctx.font = "700 24px 'Segoe UI', sans-serif";
+      ctx.fillText(`Analist: ${nick} • Sezon sonu gelin buraya!`, 540, 145);
+
+      const top4 = [p.r1, p.r2, p.r3, p.r4];
+      const badges = ["🏆 1. ŞAMPİYON", "2. SIRA", "3. SIRA", "4. SIRA"];
+      top4.forEach((tm, i) => {
+        const y = 215 + i * 110;
+        ctx.fillStyle = i === 0 ? "rgba(37,99,235,0.28)" : "rgba(21,29,48,0.9)";
+        ctx.strokeStyle = i === 0 ? "#3B82F6" : "#243047";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(90, y, 900, 86, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = i === 0 ? "#FCD34D" : "#93C5FD";
+        ctx.font = "800 22px 'Segoe UI', sans-serif";
+        ctx.fillText(badges[i], 125, y + 52);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "900 32px 'Segoe UI', sans-serif";
+        ctx.fillText(tm || "-", 955, y + 55);
+      });
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#FCA5A5";
+      ctx.font = "900 26px 'Segoe UI', sans-serif";
+      ctx.fillText("🔻 DÜŞECEK 3 TAKIM", 540, 720);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "800 30px 'Segoe UI', sans-serif";
+      ctx.fillText(`${p.rel1}   •   ${p.rel2}   •   ${p.rel3}`, 540, 778);
+
+      ctx.fillStyle = "#60A5FA";
+      ctx.font = "900 28px 'Segoe UI', sans-serif";
+      ctx.fillText("taktikaai.com   •   𝕏 @taktikaapp", 540, 1010);
+
+      const link = document.createElement("a");
+      link.download = "taktika-sezon-sonu-tahminim.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function renderQuizStep() {
+      const box = document.getElementById("quizBodyBox");
+      const pill = document.getElementById("quizProgressPill");
+      if (!box) return;
+      if (quizIdx >= todayQuiz.length) {
+        if (pill) pill.textContent = "TAMAMLANDI";
+        const rank = quizScore === 5 ? "🏆 Taktika Futbol Profesörü" : (quizScore >= 4 ? "🧠 Teknik Direktör" : (quizScore >= 3 ? "🔍 Baş Scout" : "⚽ Tribün Taraftarı"));
+        const prevBest = parseInt(localStorage.getItem("taktika_web_quiz_best") || "0", 10) || 0;
+        if (quizScore > prevBest) localStorage.setItem("taktika_web_quiz_best", String(quizScore));
+        renderArenaProfile();
+        const shareTxt = `🧠 Taktika AI Günün Futbol Testi: ${quizScore}/5!\\n${rank}\\n🔗 Sen de dene: https://taktikaai.com/#arena (@taktikaapp)`;
+        box.innerHTML = `
+          <div style="text-align:center; padding:24px 10px;">
+            <div style="font-size:38px; font-weight:900; color:#4ADE80;">${quizScore} / 5</div>
+            <div style="font-size:18px; font-weight:900; color:#FFFFFF; margin:8px 0;">${rank}</div>
+            <div style="font-size:12.5px; color:#9CA3AF; margin-bottom:16px;">+${quizScore * 20} TaktikaPuan profiline eklendi!</div>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="navigator.clipboard?.writeText('${shareTxt}'); this.textContent='✓ Kopyalandı!';">📋 Skoru X'te Paylaş</button>
+              <button type="button" class="btn btn-secondary" onclick="quizIdx=0; quizScore=0; renderQuizStep();">↻ Tekrar Çöz</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const cur = todayQuiz[quizIdx];
+      quizLocked = false;
+      if (pill) pill.textContent = `Soru ${quizIdx + 1} / 5`;
+      box.innerHTML = `
+        <div style="font-size:15px; font-weight:800; color:#FFFFFF; margin-bottom:14px;">${cur.q}</div>
+        ${cur.opts.map((opt, idx) => `
+          <button type="button" class="quiz-opt" onclick="answerQuizOption(this, ${idx})">${String.fromCharCode(65 + idx)}) ${opt}</button>
+        `).join("")}
+      `;
+    }
+
+    function answerQuizOption(btn, idx) {
+      if (quizLocked) return;
+      quizLocked = true;
+      const cur = todayQuiz[quizIdx];
+      const allBtns = document.querySelectorAll("#quizBodyBox .quiz-opt");
+      allBtns.forEach((b, i) => {
+        if (i === cur.ans) b.classList.add("correct");
+        else if (i === idx) b.classList.add("wrong");
+      });
+      if (idx === cur.ans) {
+        quizScore++;
+        addArenaPoints(20);
+      }
+      setTimeout(() => {
+        quizIdx++;
+        renderQuizStep();
+      }, 900);
     }
 
     async function loadCalibrationBoard() {
