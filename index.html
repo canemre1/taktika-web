@@ -616,7 +616,21 @@
       <h2 class="section-title">⚡ Taktika AI Maç Simülatörü</h2>
       <p class="section-sub">Günün gerçek fikstüründen istediğin maçı seç, Dixon-Coles xG motoruyla 90 dakikayı anında simüle et.</p>
       <div class="tool-box">
-        <div class="tool-controls">
+        <!-- MOD SEÇİCİ: GÜNÜN MAÇI vs DERBİ / RÜYA EŞLEŞME -->
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center; justify-content:space-between;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button id="simModeFixtureBtn" type="button" class="day-tab active" onclick="setSimMode('fixture')">📅 Günün Fikstürü</button>
+            <button id="simModeCustomBtn" type="button" class="day-tab" onclick="setSimMode('custom')">⚔️ Kendi Derbini Kur</button>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="mini-sim-btn" onclick="quickDerby('Galatasaray|Süper Lig','Fenerbahce|Süper Lig')">🔥 GS - FB</button>
+            <button type="button" class="mini-sim-btn" onclick="quickDerby('Besiktas|Süper Lig','Galatasaray|Süper Lig')">🔥 BJK - GS</button>
+            <button type="button" class="mini-sim-btn" onclick="quickDerby('Fenerbahce|Süper Lig','Besiktas|Süper Lig')">🔥 FB - BJK</button>
+            <button type="button" class="mini-sim-btn" onclick="quickDerby('Real Madrid|La Liga','Barcelona|La Liga')">🔥 El Clásico</button>
+          </div>
+        </div>
+
+        <div id="simFixtureControls" class="tool-controls">
           <select id="simMatchSelect" class="tool-select">
             <option value="0">Premier Lig · Chelsea - Liverpool</option>
             <option value="1">La Liga · Barcelona - Celta Vigo</option>
@@ -625,16 +639,33 @@
             <option value="4">Premier Lig · Brentford - Man. City</option>
             <option value="5">Süper Lig · Galatasaray - Fenerbahçe</option>
           </select>
-          <button id="simRunBtn" class="btn btn-primary" type="button">⚡ Maçı Simüle Et</button>
-          <button id="simCopyBtn" class="btn btn-secondary" type="button">📋 Paylaş</button>
+        </div>
+
+        <div id="simCustomControls" class="tool-controls" style="display:none;">
+          <select id="simCustomHome" class="tool-select"></select>
+          <span style="font-weight:900; color:#60A5FA; font-size:14px;">VS</span>
+          <select id="simCustomAway" class="tool-select"></select>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+          <button id="simRunBtn" class="btn btn-primary" type="button">⚡ 90' Canlı Simüle Et</button>
+          <button id="simMonteBtn" class="btn btn-secondary" type="button">🔁 100x Monte Carlo</button>
+          <button id="simPngBtn" class="btn btn-secondary" type="button">📸 Skor Kartı PNG İndir</button>
+          <button id="simCopyBtn" class="btn btn-secondary" type="button">📋 Metin Paylaş</button>
         </div>
 
         <div class="sim-board">
-          <div id="simLeagueLbl" style="font-size:11.5px; font-weight:800; color:#60A5FA;">Dixon-Coles 90' Senaryo</div>
+          <div style="display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span id="simLeagueLbl" style="font-size:11.5px; font-weight:800; color:#60A5FA;">Dixon-Coles 90' Senaryo</span>
+            <span id="simClockPill" class="phone-pill" style="display:none;">90' MS</span>
+          </div>
           <div class="sim-score-row">
             <div id="simHomeName" class="sim-team">Chelsea</div>
             <div id="simScoreVal" class="sim-score">2 - 1</div>
             <div id="simAwayName" class="sim-team">Liverpool</div>
+          </div>
+          <div id="simMvpBadge" style="display:inline-flex; align-items:center; gap:6px; margin-bottom:10px; padding:4px 12px; border-radius:99px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.45); color:#FCD34D; font-size:11.5px; font-weight:800;">
+            ⭐ Maçın Adamı: Hazırlanıyor...
           </div>
           <div id="simGoalsBox" class="sim-goals">
             <span class="sim-goal-chip">⚽ 19' Ev Sahibi</span>
@@ -654,6 +685,16 @@
               <small>Kazanma Olasılıkları</small>
               <strong id="simProbVal">MS1 %43 · X %27 · MS2 %30</strong>
             </div>
+          </div>
+
+          <!-- 100x MONTE CARLO SONUÇ PANELİ -->
+          <div id="simMonteBox" style="display:none; margin-top:14px; padding:14px; border-radius:14px; background:#0C0E12; border:1px solid rgba(59,130,246,0.45); text-align:left;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+              <strong style="font-size:12.5px; color:#93C5FD;">🔁 100x Monte Carlo Sonucu (Maç 100 Kez Oynatıldı)</strong>
+              <span id="simMonteTopScore" style="font-size:11.5px; font-weight:800; color:#4ADE80;"></span>
+            </div>
+            <div id="simMonteBar" style="display:flex; height:24px; border-radius:8px; overflow:hidden; font-size:11px; font-weight:900; margin-bottom:10px;"></div>
+            <div id="simMonteMeta" style="font-size:11.5px; color:#D1D5DB; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;"></div>
           </div>
 
           <div class="sim-missing-box">
@@ -1005,9 +1046,82 @@
       return chosen;
     }
 
-    function renderSimMissingChips() {
+    const CUSTOM_SIM_TEAMS = [
+      { key: "Galatasaray|Süper Lig", name: "Galatasaray", league: "Süper Lig", atk: 1.72, def: 0.86 },
+      { key: "Fenerbahce|Süper Lig", name: "Fenerbahçe", league: "Süper Lig", atk: 1.68, def: 0.88 },
+      { key: "Besiktas|Süper Lig", name: "Beşiktaş", league: "Süper Lig", atk: 1.48, def: 0.96 },
+      { key: "Trabzonspor|Süper Lig", name: "Trabzonspor", league: "Süper Lig", atk: 1.42, def: 1.00 },
+      { key: "Istanbul Basaksehir|Süper Lig", name: "Başakşehir", league: "Süper Lig", atk: 1.32, def: 1.04 },
+      { key: "Samsunspor|Süper Lig", name: "Samsunspor", league: "Süper Lig", atk: 1.28, def: 1.05 },
+      { key: "Real Madrid|La Liga", name: "Real Madrid", league: "La Liga", atk: 1.92, def: 0.80 },
+      { key: "Barcelona|La Liga", name: "Barcelona", league: "La Liga", atk: 1.88, def: 0.84 },
+      { key: "Atletico Madrid|La Liga", name: "Atlético Madrid", league: "La Liga", atk: 1.56, def: 0.82 },
+      { key: "Arsenal|Premier Lig", name: "Arsenal", league: "Premier Lig", atk: 1.78, def: 0.79 },
+      { key: "Manchester City|Premier Lig", name: "Manchester City", league: "Premier Lig", atk: 1.86, def: 0.84 },
+      { key: "Liverpool|Premier Lig", name: "Liverpool", league: "Premier Lig", atk: 1.84, def: 0.83 },
+      { key: "Chelsea|Premier Lig", name: "Chelsea", league: "Premier Lig", atk: 1.58, def: 0.95 },
+      { key: "Tottenham Hotspur|Premier Lig", name: "Tottenham", league: "Premier Lig", atk: 1.52, def: 1.04 },
+      { key: "Manchester United|Premier Lig", name: "Manchester United", league: "Premier Lig", atk: 1.44, def: 1.02 },
+      { key: "Bayern Munich|Bundesliga", name: "Bayern Münih", league: "Bundesliga", atk: 1.94, def: 0.84 },
+      { key: "Borussia Dortmund|Bundesliga", name: "Borussia Dortmund", league: "Bundesliga", atk: 1.62, def: 0.98 },
+      { key: "Inter|Serie A", name: "Inter", league: "Serie A", atk: 1.78, def: 0.78 },
+      { key: "AC Milan|Serie A", name: "AC Milan", league: "Serie A", atk: 1.58, def: 0.92 },
+      { key: "Juventus|Serie A", name: "Juventus", league: "Serie A", atk: 1.50, def: 0.84 },
+      { key: "Paris Saint-Germain|Ligue 1", name: "Paris Saint-Germain", league: "Ligue 1", atk: 1.86, def: 0.83 },
+    ];
+    let simMode = "fixture";
+    let simAnimTimer = null;
+    let lastSimState = null;
+
+    (function initCustomSimDropdowns() {
+      const hSel = document.getElementById("simCustomHome");
+      const aSel = document.getElementById("simCustomAway");
+      if (!hSel || !aSel) return;
+      const opts = CUSTOM_SIM_TEAMS.map(t => `<option value="${t.key}">${t.name} (${t.league})</option>`).join("");
+      hSel.innerHTML = opts;
+      aSel.innerHTML = opts;
+      hSel.value = "Galatasaray|Süper Lig";
+      aSel.value = "Fenerbahce|Süper Lig";
+      hSel.addEventListener("change", loadSimRostersAndRun);
+      aSel.addEventListener("change", loadSimRostersAndRun);
+    })();
+
+    function setSimMode(mode) {
+      simMode = mode;
+      document.getElementById("simModeFixtureBtn")?.classList.toggle("active", mode === "fixture");
+      document.getElementById("simModeCustomBtn")?.classList.toggle("active", mode === "custom");
+      document.getElementById("simFixtureControls").style.display = mode === "fixture" ? "flex" : "none";
+      document.getElementById("simCustomControls").style.display = mode === "custom" ? "flex" : "none";
+      loadSimRostersAndRun();
+    }
+
+    function quickDerby(homeKey, awayKey) {
+      document.getElementById("simCustomHome").value = homeKey;
+      document.getElementById("simCustomAway").value = awayKey;
+      setSimMode("custom");
+    }
+
+    function getActiveSimMatch() {
+      if (simMode === "custom") {
+        const hk = document.getElementById("simCustomHome")?.value || "Galatasaray|Süper Lig";
+        const ak = document.getElementById("simCustomAway")?.value || "Fenerbahce|Süper Lig";
+        const ht = CUSTOM_SIM_TEAMS.find(t => t.key === hk) || CUSTOM_SIM_TEAMS[0];
+        const at = CUSTOM_SIM_TEAMS.find(t => t.key === ak) || CUSTOM_SIM_TEAMS[1];
+        const leagueLbl = ht.league === at.league ? `${ht.league} · Özel Derbi` : "Rüya Eşleşme · Özel Maç";
+        return {
+          league: leagueLbl,
+          homeLeague: ht.league,
+          awayLeague: at.league,
+          homeTeam: { name: ht.name, apiName: ht.key.split("|")[0], attackStrength: ht.atk, defenseStrength: ht.def },
+          awayTeam: { name: at.name, apiName: at.key.split("|")[0], attackStrength: at.atk, defenseStrength: at.def },
+        };
+      }
       const sel = document.getElementById("simMatchSelect");
-      const m = simMatches[parseInt(sel.value, 10) || 0] || simMatches[0];
+      return simMatches[parseInt(sel?.value, 10) || 0] || simMatches[0];
+    }
+
+    function renderSimMissingChips() {
+      const m = getActiveSimMatch();
       document.getElementById("simHomeMissingTitle").textContent = `${m.homeTeam.name} (Eksik varsa tıkla)`;
       document.getElementById("simAwayMissingTitle").textContent = `${m.awayTeam.name} (Eksik varsa tıkla)`;
 
@@ -1051,40 +1165,41 @@
     }
 
     async function loadSimRostersAndRun() {
-      const sel = document.getElementById("simMatchSelect");
-      const m = simMatches[parseInt(sel.value, 10) || 0] || simMatches[0];
+      const m = getActiveSimMatch();
       simHomeOut = new Set();
       simAwayOut = new Set();
+      document.getElementById("simMonteBox").style.display = "none";
       document.getElementById("simHomeChips").innerHTML = `<span style="font-size:11px; color:#6B7280;">⏳ Kadro çekiliyor...</span>`;
       document.getElementById("simAwayChips").innerHTML = `<span style="font-size:11px; color:#6B7280;">⏳ Kadro çekiliyor...</span>`;
 
       const [hR, aR] = await Promise.all([
-        fetchTeamRosterCached(m.homeTeam.name, m.league),
-        fetchTeamRosterCached(m.awayTeam.name, m.league),
+        fetchTeamRosterCached(m.homeTeam.apiName || m.homeTeam.name, m.homeLeague || m.league),
+        fetchTeamRosterCached(m.awayTeam.apiName || m.awayTeam.name, m.awayLeague || m.league),
       ]);
       simHomeRoster = hR;
       simAwayRoster = aR;
       renderSimMissingChips();
-      runWebSimulation();
+      runWebSimulation(false);
     }
 
-    function runWebSimulation() {
-      const sel = document.getElementById("simMatchSelect");
-      const idx = parseInt(sel.value, 10) || 0;
-      const m = simMatches[idx] || simMatches[0];
+    function computeActiveSimXg(m) {
       const hAtk = m.homeTeam?.attackStrength || 1.25;
-      const hDef = m.homeTeam?.defenseStrength || 1.05;
+      const hDef = m.homeTeam?.defenseStrength || m.homeTeam?.defenseWeakness || 1.05;
       const aAtk = m.awayTeam?.attackStrength || 1.15;
-      const aDef = m.awayTeam?.defenseStrength || 1.08;
-
-      // Hem sunucudaki eksik oyuncu sayısını hem kullanıcının işaretlediği sakat/cezalıları uygula
+      const aDef = m.awayTeam?.defenseStrength || m.awayTeam?.defenseWeakness || 1.08;
       const apiHomeMiss = (m.homeTeam?.missingKeyPlayers || 0) * 0.08;
       const apiAwayMiss = (m.awayTeam?.missingKeyPlayers || 0) * 0.08;
       const hPen = Math.min(0.42, calcMissingPenalty(simHomeRoster, simHomeOut) + apiHomeMiss);
       const aPen = Math.min(0.42, calcMissingPenalty(simAwayRoster, simAwayOut) + apiAwayMiss);
-
       const homeXg = Math.max(0.30, Math.min(3.4, hAtk * aDef * 1.18 * (1 - hPen)));
       const awayXg = Math.max(0.25, Math.min(3.1, aAtk * hDef * 1.02 * (1 - aPen)));
+      return { homeXg, awayXg };
+    }
+
+    function runWebSimulation(animate = true) {
+      if (simAnimTimer) { clearInterval(simAnimTimer); simAnimTimer = null; }
+      const m = getActiveSimMatch();
+      const { homeXg, awayXg } = computeActiveSimXg(m);
 
       const hg = samplePoisson(homeXg);
       const ag = samplePoisson(awayXg);
@@ -1161,20 +1276,72 @@
 
       events.sort((a, b) => a.min - b.min);
 
+      // Maçın Adamı (MVP) seçimi
+      const goalEventsOnly = events.filter(e => e.type === "goal");
+      let mvpName = "";
+      let mvpRating = 8.1;
+      if (goalEventsOnly.length) {
+        const counts = {};
+        goalEventsOnly.forEach(g => { counts[g.player] = (counts[g.player] || 0) + 1; });
+        const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+        mvpName = best[0];
+        mvpRating = Math.min(9.8, 8.2 + best[1] * 0.55 + Math.random() * 0.3);
+      } else {
+        const pool = hg >= ag ? simHomeRoster : simAwayRoster;
+        const gk = pool.find(p => (p.position || "").toLowerCase().includes("kaleci"));
+        mvpName = gk ? gk.name : (pool[0]?.name || `${m.homeTeam.name} Kalecisi`);
+        mvpRating = 8.0 + Math.random() * 0.5;
+      }
+      const mvpText = `${mvpName} (${mvpRating.toFixed(1)} Reyting)`;
+
       document.getElementById("simLeagueLbl").textContent = `${m.league} · 90' Taktika AI Simülasyonu`;
       document.getElementById("simHomeName").textContent = m.homeTeam.name;
       document.getElementById("simAwayName").textContent = m.awayTeam.name;
-      document.getElementById("simScoreVal").textContent = `${hg} - ${ag}`;
       document.getElementById("simXgVal").textContent = `${homeXg.toFixed(2)} - ${awayXg.toFixed(2)}`;
       document.getElementById("simExtraVal").textContent = `${corners} Korner · ${yellowCount} 🟨${hasRed ? " · 1 🟥" : ""}`;
       document.getElementById("simProbVal").textContent = `MS1 %${pHome} · X %${pDraw} · MS2 %${pAway}`;
 
+      const scoreEl = document.getElementById("simScoreVal");
       const goalsBox = document.getElementById("simGoalsBox");
-      goalsBox.innerHTML = events.length
-        ? events.map(e => `<span class="sim-goal-chip ${e.cls}">${e.icon} ${e.min}' ${e.player} (${e.short})</span>`).join("")
-        : `<span class="sim-goal-chip">0-0 Dengeli &amp; Kontrollü Senaryo</span>`;
+      const clockPill = document.getElementById("simClockPill");
+      const mvpEl = document.getElementById("simMvpBadge");
 
-      const goalEventsOnly = events.filter(e => e.type === "goal");
+      const finishRender = () => {
+        if (clockPill) { clockPill.style.display = "inline-block"; clockPill.textContent = "90' MS"; }
+        scoreEl.textContent = `${hg} - ${ag}`;
+        mvpEl.textContent = `⭐ Maçın Adamı: ${mvpText}`;
+        goalsBox.innerHTML = events.length
+          ? events.map(e => `<span class="sim-goal-chip ${e.cls}">${e.icon} ${e.min}' ${e.player} (${e.short})</span>`).join("")
+          : `<span class="sim-goal-chip">0-0 Dengeli &amp; Kontrollü Senaryo</span>`;
+      };
+
+      if (animate) {
+        let curMin = 0;
+        if (clockPill) { clockPill.style.display = "inline-block"; clockPill.textContent = "0' BAŞLADI"; }
+        scoreEl.textContent = "0 - 0";
+        mvpEl.textContent = "⏱️ Maç oynanıyor...";
+        goalsBox.innerHTML = `<span class="sim-goal-chip">⚽ Maç başladı...</span>`;
+        simAnimTimer = setInterval(() => {
+          curMin += 15;
+          if (curMin >= 90) {
+            clearInterval(simAnimTimer);
+            simAnimTimer = null;
+            finishRender();
+            return;
+          }
+          if (clockPill) clockPill.textContent = curMin === 45 ? "45' İY" : `🔴 ${curMin}'`;
+          const soFar = events.filter(e => e.min <= curMin);
+          const curH = soFar.filter(e => e.type === "goal" && e.cls === "home").length;
+          const curA = soFar.filter(e => e.type === "goal" && e.cls === "away").length;
+          scoreEl.textContent = `${curH} - ${curA}`;
+          goalsBox.innerHTML = soFar.length
+            ? soFar.map(e => `<span class="sim-goal-chip ${e.cls}">${e.icon} ${e.min}' ${e.player} (${e.short})</span>`).join("")
+            : `<span class="sim-goal-chip">⏱️ ${curMin}' Tempo yükseliyor...</span>`;
+        }, 320);
+      } else {
+        finishRender();
+      }
+
       const goalsLine = goalEventsOnly.length
         ? goalEventsOnly.map(e => `${e.min}' ${e.player}`).join(", ")
         : "Gol yok";
@@ -1182,17 +1349,176 @@
       const missingArr = [...simHomeOut, ...simAwayOut];
       const missingLine = missingArr.length ? `\n🚑 Eksikler: ${missingArr.map(shortPlayerName).join(", ")}` : "";
 
-      lastSimSummary = `⚡ Taktika AI Maç Simülasyonu\n🏆 ${m.league}\n🏟️ ${m.homeTeam.name} ${hg} - ${ag} ${m.awayTeam.name}\n⚽ Goller: ${goalsLine}${redLine}${missingLine}\n📊 xG: ${homeXg.toFixed(2)} - ${awayXg.toFixed(2)} | MS1 %${pHome} · X %${pDraw} · MS2 %${pAway}\n🔗 Sen de simüle et: https://taktikaai.com/#simulator (@taktikaapp)`;
+      lastSimState = {
+        league: m.league,
+        homeName: m.homeTeam.name,
+        awayName: m.awayTeam.name,
+        hg, ag, homeXg, awayXg, corners, yellowCount, hasRed,
+        pHome, pDraw, pAway, mvpText, events, monteSummary: "",
+      };
+
+      lastSimSummary = `⚡ Taktika AI Maç Simülasyonu\n🏆 ${m.league}\n🏟️ ${m.homeTeam.name} ${hg} - ${ag} ${m.awayTeam.name}\n⭐ Maçın Adamı: ${mvpText}\n⚽ Goller: ${goalsLine}${redLine}${missingLine}\n📊 xG: ${homeXg.toFixed(2)} - ${awayXg.toFixed(2)} | MS1 %${pHome} · X %${pDraw} · MS2 %${pAway}\n🔗 Sen de simüle et: https://taktikaai.com/#simulator (@taktikaapp)`;
     }
 
-    document.getElementById("simRunBtn")?.addEventListener("click", runWebSimulation);
+    function runMonteCarlo100() {
+      const m = getActiveSimMatch();
+      const { homeXg, awayXg } = computeActiveSimXg(m);
+      let hWins = 0, draws = 0, aWins = 0, over25 = 0, btts = 0;
+      const scoreCounts = {};
+      for (let i = 0; i < 100; i++) {
+        const g1 = samplePoisson(homeXg);
+        const g2 = samplePoisson(awayXg);
+        if (g1 > g2) hWins++;
+        else if (g1 === g2) draws++;
+        else aWins++;
+        if (g1 + g2 >= 3) over25++;
+        if (g1 >= 1 && g2 >= 1) btts++;
+        const sk = `${g1} - ${g2}`;
+        scoreCounts[sk] = (scoreCounts[sk] || 0) + 1;
+      }
+      const topScore = Object.entries(scoreCounts).sort((a, b) => b[1] - a[1])[0];
+
+      const box = document.getElementById("simMonteBox");
+      box.style.display = "block";
+      document.getElementById("simMonteTopScore").textContent = `En Sık Skor: ${topScore[0]} (%${topScore[1]})`;
+      document.getElementById("simMonteBar").innerHTML = `
+        <div style="width:${hWins}%; background:#2563EB; color:#fff; display:flex; align-items:center; justify-content:center;">${hWins >= 12 ? hWins + "%" : ""}</div>
+        <div style="width:${draws}%; background:#475569; color:#fff; display:flex; align-items:center; justify-content:center;">${draws >= 12 ? draws + "%" : ""}</div>
+        <div style="width:${aWins}%; background:#16A34A; color:#fff; display:flex; align-items:center; justify-content:center;">${aWins >= 12 ? aWins + "%" : ""}</div>
+      `;
+      document.getElementById("simMonteMeta").innerHTML = `
+        <span>🔵 ${m.homeTeam.name}: <strong>${hWins}G</strong></span>
+        <span>⚪ Beraberlik: <strong>${draws}</strong></span>
+        <span>🟢 ${m.awayTeam.name}: <strong>${aWins}G</strong></span>
+        <span>⚽ 2.5 Üst: <strong>%${over25}</strong> · KG Var: <strong>%${btts}</strong></span>
+      `;
+      const mcLine = `100x Monte Carlo: ${m.homeTeam.name} ${hWins}G · X ${draws} · ${m.awayTeam.name} ${aWins}G (En sık: ${topScore[0]})`;
+      if (lastSimState) lastSimState.monteSummary = mcLine;
+      lastSimSummary = `🔁 Taktika AI 100x Monte Carlo Simülasyonu\n🏆 ${m.league}\n🏟️ ${m.homeTeam.name} vs ${m.awayTeam.name}\n🔵 ${m.homeTeam.name}: %${hWins} | ⚪ Beraberlik: %${draws} | 🟢 ${m.awayTeam.name}: %${aWins}\n🎯 En Çok Çıkan Skor: ${topScore[0]} (%${topScore[1]}) | 2.5 Üst: %${over25} | KG Var: %${btts}\n🔗 Sen de 100x oynat: https://taktikaai.com/#simulator (@taktikaapp)`;
+    }
+
+    function downloadSimPngCard() {
+      if (!lastSimState) runWebSimulation(false);
+      const s = lastSimState;
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1080;
+      const ctx = canvas.getContext("2d");
+
+      // Arka plan koyu lacivert degrade
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+      bg.addColorStop(0, "#0A0F1D");
+      bg.addColorStop(1, "#111A2E");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      // Üst mavi vurgu bandı
+      ctx.fillStyle = "#2563EB";
+      ctx.fillRect(0, 0, 1080, 12);
+
+      // Başlık
+      ctx.fillStyle = "#60A5FA";
+      ctx.font = "900 28px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("⚡ TAKTİKA AI • 90' MAÇ SİMÜLASYONU", 540, 96);
+
+      ctx.fillStyle = "#9CA3AF";
+      ctx.font = "700 24px 'Segoe UI', sans-serif";
+      ctx.fillText(s.league, 540, 140);
+
+      // Skor kutusu kartı
+      ctx.fillStyle = "rgba(21, 29, 48, 0.92)";
+      ctx.strokeStyle = "rgba(59, 130, 246, 0.55)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(70, 185, 940, 250, 28);
+      ctx.fill();
+      ctx.stroke();
+
+      // Takım isimleri & Skor
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "900 38px 'Segoe UI', sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(s.homeName.slice(0, 18), 415, 315);
+      ctx.textAlign = "left";
+      ctx.fillText(s.awayName.slice(0, 18), 665, 315);
+
+      ctx.fillStyle = "rgba(37, 99, 235, 0.28)";
+      ctx.beginPath();
+      ctx.roundRect(445, 250, 190, 110, 22);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "900 68px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`${s.hg} - ${s.ag}`, 540, 328);
+
+      // MVP rozeti
+      ctx.fillStyle = "#FCD34D";
+      ctx.font = "800 25px 'Segoe UI', sans-serif";
+      ctx.fillText(`⭐ Maçın Adamı: ${s.mvpText}`, 540, 405);
+
+      // Olaylar (Goller & Kartlar)
+      ctx.fillStyle = "#93C5FD";
+      ctx.font = "800 23px 'Segoe UI', sans-serif";
+      ctx.fillText("MAÇ OLAYLARI", 540, 495);
+
+      const shownEvs = s.events.slice(0, 7);
+      ctx.font = "700 24px 'Segoe UI', sans-serif";
+      if (!shownEvs.length) {
+        ctx.fillStyle = "#D1D5DB";
+        ctx.fillText("0-0 Dengeli & Kontrollü 90 Dakika", 540, 550);
+      } else {
+        shownEvs.forEach((e, idx) => {
+          ctx.fillStyle = e.cls === "red" ? "#FCA5A5" : (e.cls === "yellow" ? "#FDE68A" : "#E5E7EB");
+          ctx.fillText(`${e.icon} ${e.min}' ${e.player} (${e.short})`, 540, 542 + idx * 42);
+        });
+      }
+
+      // Alt istatistik kutuları
+      const statsY = 850;
+      const cols = [
+        { k: "MODEL xG", v: `${s.homeXg.toFixed(2)} - ${s.awayXg.toFixed(2)}` },
+        { k: "KORNER & KART", v: `${s.corners} Korner · ${s.yellowCount} 🟨${s.hasRed ? " 1 🟥" : ""}` },
+        { k: "OLASILIK", v: `MS1 %${s.pHome} · X %${s.pDraw} · MS2 %${s.pAway}` },
+      ];
+      cols.forEach((c, idx) => {
+        const bx = 70 + idx * 320;
+        ctx.fillStyle = "#0C111E";
+        ctx.strokeStyle = "#243047";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(bx, statsY, 300, 96, 16);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#9CA3AF";
+        ctx.font = "700 17px 'Segoe UI', sans-serif";
+        ctx.fillText(c.k, bx + 150, statsY + 34);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "900 21px 'Segoe UI', sans-serif";
+        ctx.fillText(c.v, bx + 150, statsY + 70);
+      });
+
+      // Filigran
+      ctx.fillStyle = "#60A5FA";
+      ctx.font = "900 26px 'Segoe UI', sans-serif";
+      ctx.fillText("taktikaai.com   •   𝕏 @taktikaapp", 540, 1022);
+
+      const link = document.createElement("a");
+      link.download = `taktika-${s.homeName.toLowerCase().replace(/[^a-z0-9]/g, "")}-${s.awayName.toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    document.getElementById("simRunBtn")?.addEventListener("click", () => runWebSimulation(true));
+    document.getElementById("simMonteBtn")?.addEventListener("click", runMonteCarlo100);
+    document.getElementById("simPngBtn")?.addEventListener("click", downloadSimPngCard);
     document.getElementById("simMatchSelect")?.addEventListener("change", loadSimRostersAndRun);
     document.getElementById("simCopyBtn")?.addEventListener("click", () => {
-      if (!lastSimSummary) runWebSimulation();
+      if (!lastSimSummary) runWebSimulation(false);
       navigator.clipboard?.writeText(lastSimSummary);
       const btn = document.getElementById("simCopyBtn");
       btn.textContent = "✓ Kopyalandı!";
-      setTimeout(() => { btn.textContent = "📋 Paylaş"; }, 1800);
+      setTimeout(() => { btn.textContent = "📋 Metin Paylaş"; }, 1800);
     });
 
     // ====== 0. CANLI BÜLTEN & EN OLASI AI TAHMİN MOTORU ======
