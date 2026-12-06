@@ -271,6 +271,103 @@
       font-size: 10px; font-weight: 800; color: #60A5FA;
       background: rgba(59,130,246,0.16); padding: 2px 7px; border-radius: 6px;
     }
+
+    /* CANLI BÜLTEN & AI TAHMİN MERKEZİ */
+    .bulten-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .day-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .day-tab {
+      background: #0C0E12; border: 1px solid #232833; color: #9CA3AF;
+      padding: 8px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; transition: 0.15s;
+    }
+    .day-tab:hover { border-color: #3B82F6; color: #FFFFFF; }
+    .day-tab.active { background: #2563EB; border-color: #3B82F6; color: #FFFFFF; }
+    .day-tab.live-tab { border-color: rgba(239,68,68,0.45); color: #FCA5A5; }
+    .day-tab.live-tab.active { background: #DC2626; border-color: #EF4444; color: #FFFFFF; }
+    .bulten-search {
+      flex: 1; min-width: 190px; max-width: 280px; background: #0C0E12;
+      border: 1px solid #2B313F; color: #FFFFFF; padding: 8px 12px;
+      border-radius: 10px; font-size: 12.5px; outline: none;
+    }
+    .bulten-search:focus { border-color: #3B82F6; }
+    .league-pills {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px;
+      scrollbar-width: thin; scrollbar-color: #2B313F transparent;
+    }
+    .league-pill {
+      white-space: nowrap; background: #0C0E12; border: 1px solid #232833;
+      color: #D1D5DB; padding: 6px 12px; border-radius: 99px; font-size: 12px;
+      font-weight: 700; cursor: pointer; transition: 0.14s;
+    }
+    .league-pill:hover { border-color: #3B82F6; color: #FFFFFF; }
+    .league-pill.active {
+      background: rgba(59,130,246,0.2); border-color: #3B82F6; color: #93C5FD;
+    }
+    .bulten-league-group {
+      background: #0C0E12; border: 1px solid #232833; border-radius: 14px;
+      margin-bottom: 12px; overflow: hidden;
+    }
+    .bulten-league-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; background: linear-gradient(90deg, rgba(37,99,235,0.16), rgba(15,23,42,0.4));
+      border-bottom: 1px solid #232833; font-size: 12.5px; font-weight: 800; color: #93C5FD;
+    }
+    .bulten-row {
+      display: grid; grid-template-columns: 74px 1fr 270px;
+      align-items: center; gap: 12px; padding: 11px 14px;
+      border-bottom: 1px solid rgba(35,40,51,0.75); transition: background 0.12s;
+    }
+    .bulten-row:last-child { border-bottom: none; }
+    .bulten-row:hover { background: rgba(59,130,246,0.06); }
+    .bulten-time {
+      font-size: 12px; font-weight: 800; color: #9CA3AF; text-align: center;
+      padding: 4px 6px; border-radius: 7px; background: #15181F; border: 1px solid #232833;
+    }
+    .bulten-time.live {
+      color: #4ADE80; background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.45);
+    }
+    .bulten-time.ft { color: #93C5FD; }
+    .bulten-teams {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+      font-size: 13.5px; font-weight: 700; color: #F3F4F6;
+    }
+    .bulten-home { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bulten-away { text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bulten-score {
+      min-width: 58px; text-align: center; font-size: 13px; font-weight: 900;
+      padding: 4px 10px; border-radius: 8px; background: #15181F; border: 1px solid #2B313F; color: #FFFFFF;
+    }
+    .bulten-score.live {
+      background: rgba(34,197,94,0.18); border-color: rgba(34,197,94,0.5); color: #4ADE80;
+    }
+    .bulten-ai-col {
+      display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: nowrap;
+    }
+    .ai-pick-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 800;
+      white-space: nowrap; border: 1px solid transparent;
+    }
+    .ai-xg-mini {
+      font-size: 10.5px; font-weight: 700; color: #9CA3AF; white-space: nowrap;
+    }
+    .mini-sim-btn {
+      background: #15181F; border: 1px solid #2B313F; color: #93C5FD;
+      padding: 5px 8px; border-radius: 8px; font-size: 11px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; transition: 0.14s;
+    }
+    .mini-sim-btn:hover { background: #2563EB; border-color: #3B82F6; color: #FFFFFF; }
+    .red-card-mini {
+      display: inline-block; width: 7px; height: 10px; background: #EF4444;
+      border-radius: 1.5px; margin: 0 3px; vertical-align: middle;
+    }
+    @media (max-width: 820px) {
+      .bulten-row { grid-template-columns: 62px 1fr; gap: 8px; }
+      .bulten-ai-col { grid-column: 1 / -1; justify-content: space-between; padding-top: 6px; border-top: 1px dashed rgba(35,40,51,0.9); }
+    }
   </style>
 </head>
 <body>
@@ -281,6 +378,7 @@
         <span>Taktika</span>
       </a>
       <nav class="nav-links">
+        <a href="#bulten">Canlı Bülten</a>
         <a href="#simulator">Simülatör</a>
         <a href="#kadro">Kadro Kur</a>
         <a href="#kuponlar">Kuponlar</a>
@@ -312,9 +410,9 @@
         </div>
 
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <a class="btn btn-primary" href="#simulator">⚡ Maç Simüle Et</a>
+          <a class="btn btn-primary" href="#bulten">⚽ Canlı Bülten &amp; AI</a>
+          <a class="btn btn-secondary" href="#simulator">⚡ Maç Simüle Et</a>
           <a class="btn btn-secondary" href="#kadro">🏟️ Güncel Kadro Kur</a>
-          <a class="btn btn-secondary" href="#kuponlar">🎯 Günün Kuponları</a>
         </div>
       </div>
 
@@ -355,6 +453,29 @@
         </div>
         <div class="phone-footer">
           ✦ Taktika AI • Gol, Taraf, Korner & Kart Öz-Kalibrasyon Motoru
+        </div>
+      </div>
+    </section>
+
+    <!-- 0. CANLI BÜLTEN & AI TAHMİN MERKEZİ -->
+    <section id="bulten" class="block">
+      <h2 class="section-title">⚽ Canlı Bülten &amp; Taktika AI Tahminleri</h2>
+      <p class="section-sub">Ligini ve günü seç, canlı skorları anlık takip et; her maçın yanında en olası AI tahminini ve xG beklentisini gör.</p>
+      <div class="tool-box">
+        <div class="bulten-top">
+          <div class="day-tabs" id="bultenDayTabs"></div>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <input id="bultenSearchInput" class="bulten-search" type="text" placeholder="🔍 Takım veya lig ara..." />
+            <button id="bultenRefreshBtn" class="btn btn-secondary" style="padding:8px 12px; font-size:12px;" type="button">↻ Yenile</button>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:11.5px; color:#9CA3AF; flex-wrap:wrap; gap:6px;">
+          <span id="bultenStatusText">⏳ Canlı fikstür yükleniyor...</span>
+          <span>🟢 Canlı skorlar her 45 saniyede otomatik yenilenir</span>
+        </div>
+        <div id="bultenLeaguePills" class="league-pills"></div>
+        <div id="bultenList">
+          <div style="text-align:center; padding:32px; color:#9CA3AF; font-size:13.5px;">Maçlar ve AI tahminleri hazırlanıyor...</div>
         </div>
       </div>
     </section>
@@ -964,19 +1085,342 @@
       setTimeout(() => { btn.textContent = "📋 Paylaş"; }, 1800);
     });
 
-    async function loadLivePreview() {
+    // ====== 0. CANLI BÜLTEN & EN OLASI AI TAHMİN MOTORU ======
+    let allBulletinMatches = [];
+    let bultenDayOffset = 0; // -1 Dün, 0 Bugün, 1 Yarın, 2 +2 Gün
+    let bultenOnlyLive = false;
+    let bultenSelectedLeague = "ALL";
+    let bultenSearch = "";
+
+    const BULTEN_LEAGUE_ORDER = [
+      "Süper Lig", "TFF 1. Lig", "Türkiye Kupası",
+      "Şampiyonlar Ligi", "Avrupa Ligi", "Konferans Ligi",
+      "Premier Lig", "La Liga", "Serie A", "Bundesliga", "Ligue 1",
+      "İngiltere Championship", "İspanya La Liga 2", "İtalya Serie B", "Almanya 2. Bundesliga", "Fransa Ligue 2",
+      "Eredivisie", "Portekiz Ligi", "Belçika Pro Lig", "İskoçya Premiership",
+      "Suudi Pro Lig", "Japonya J1 Lig", "Japonya J2 Lig", "Japonya J3 Lig",
+      "Güney Kore K1 Lig", "Güney Kore K2 Lig", "Avustralya A-Lig", "AFC Şampiyonlar Ligi",
+      "ABD MLS", "Brezilya Serie A", "Arjantin Primera",
+    ];
+
+    function getLeagueRank(lg) {
+      const idx = BULTEN_LEAGUE_ORDER.indexOf(lg);
+      return idx === -1 ? 99 : idx;
+    }
+
+    function getTrDatePrefix(offsetDays) {
+      const now = new Date();
+      const trMs = now.getTime() + (now.getTimezoneOffset() * 60000) + (3 * 3600000) + (offsetDays * 86400000);
+      const d = new Date(trMs);
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      return `${dd}.${mm}`;
+    }
+
+    function poissonProb(k, lam) {
+      if (lam <= 0.001) return k === 0 ? 1 : 0;
+      let fact = 1;
+      for (let i = 2; i <= k; i++) fact *= i;
+      return (Math.exp(-lam) * Math.pow(lam, k)) / fact;
+    }
+
+    function computeWebAiTopPick(m) {
+      const hAtk = m.homeTeam?.attackStrength || 1.15;
+      const hDef = m.homeTeam?.defenseWeakness || 1.02;
+      const aAtk = m.awayTeam?.attackStrength || 1.05;
+      const aDef = m.awayTeam?.defenseWeakness || 1.05;
+      const homeXg = Math.max(0.32, Math.min(3.4, 1.34 * hAtk * aDef * 1.07));
+      const awayXg = Math.max(0.25, Math.min(3.1, 1.34 * aAtk * hDef));
+      const totalXg = homeXg + awayXg;
+
+      const isLive = m.status === "LIVE" && m.homeScore != null && m.awayScore != null;
+      const curH = isLive ? Number(m.homeScore) : 0;
+      const curA = isLive ? Number(m.awayScore) : 0;
+      let remRatio = 1.0;
+      if (isLive) {
+        const clk = String(m.liveClock || "45");
+        const minMatch = clk.match(/(\d+)/);
+        const min = clk.includes("İY") ? 45 : (minMatch ? Math.min(88, Math.max(1, Number(minMatch[1]))) : 45);
+        remRatio = Math.max(0.06, (90 - min) / 90);
+      }
+      const rH = homeXg * remRatio;
+      const rA = awayXg * remRatio;
+
+      let pHome = 0, pDraw = 0, pAway = 0, pOver25 = 0, pBtts = 0, sum = 0;
+      for (let dh = 0; dh <= 5; dh++) {
+        for (let da = 0; da <= 5; da++) {
+          const p = poissonProb(dh, rH) * poissonProb(da, rA);
+          const fh = curH + dh, fa = curA + da;
+          sum += p;
+          if (fh > fa) pHome += p;
+          else if (fh === fa) pDraw += p;
+          else pAway += p;
+          if (fh + fa >= 3) pOver25 += p;
+          if (fh >= 1 && fa >= 1) pBtts += p;
+        }
+      }
+      if (sum > 0) {
+        pHome /= sum; pDraw /= sum; pAway /= sum;
+        pOver25 /= sum; pBtts /= sum;
+      }
+      const pUnder25 = 1 - pOver25;
+      const pBttsNo = 1 - pBtts;
+
+      const liveBttsDone = isLive && curH >= 1 && curA >= 1;
+      const liveOver25Done = isLive && (curH + curA) >= 3;
+      const cands = [];
+
+      // Gol
+      if (!isLive) {
+        if (totalXg >= 2.85 && pOver25 >= 0.56) {
+          cands.push({ label: `2.5 Üst • %${Math.round(pOver25 * 100)}`, prob: pOver25, bg: "rgba(139,92,246,0.18)", bd: "rgba(139,92,246,0.5)", fg: "#C4B5FD" });
+        } else if (totalXg <= 2.15 && pUnder25 >= 0.57) {
+          cands.push({ label: `2.5 Alt • %${Math.round(pUnder25 * 100)}`, prob: pUnder25, bg: "rgba(139,92,246,0.18)", bd: "rgba(139,92,246,0.5)", fg: "#C4B5FD" });
+        } else if (totalXg >= 2.15 && totalXg < 2.85) {
+          const p15 = Math.min(0.85, Math.max(0.64, 0.64 + (totalXg - 2.15) * 0.22));
+          cands.push({ label: `1.5 Üst • %${Math.round(p15 * 100)}`, prob: p15, bg: "rgba(139,92,246,0.18)", bd: "rgba(139,92,246,0.5)", fg: "#C4B5FD" });
+        }
+      } else if (!liveOver25Done) {
+        const pickOver = pOver25 >= pUnder25;
+        const p = pickOver ? pOver25 : pUnder25;
+        if (p >= 0.56) {
+          cands.push({ label: `${pickOver ? "2.5 Üst" : "2.5 Alt"} • %${Math.round(p * 100)}`, prob: p, bg: "rgba(139,92,246,0.18)", bd: "rgba(139,92,246,0.5)", fg: "#C4B5FD" });
+        }
+      }
+
+      // Taraf
+      const xgDiff = homeXg - awayXg;
+      if (pHome >= 0.54 || (pHome >= 0.47 && xgDiff >= 0.35)) {
+        cands.push({ label: `MS 1 • %${Math.round(pHome * 100)}`, prob: pHome, bg: "rgba(59,130,246,0.18)", bd: "rgba(59,130,246,0.55)", fg: "#93C5FD" });
+      } else if (pAway >= 0.53 || (pAway >= 0.46 && xgDiff <= -0.35)) {
+        cands.push({ label: `MS 2 • %${Math.round(pAway * 100)}`, prob: pAway, bg: "rgba(59,130,246,0.18)", bd: "rgba(59,130,246,0.55)", fg: "#93C5FD" });
+      } else if (Math.abs(xgDiff) < 0.35 && (pHome + pDraw >= 0.74 || pAway + pDraw >= 0.74)) {
+        const is1x = (pHome + pDraw) >= (pAway + pDraw);
+        const p = Math.min(0.75, is1x ? (pHome + pDraw) : (pAway + pDraw));
+        cands.push({ label: `${is1x ? "1X" : "X2"} • %${Math.round(p * 100)}`, prob: p, bg: "rgba(59,130,246,0.18)", bd: "rgba(59,130,246,0.55)", fg: "#93C5FD" });
+      }
+
+      // KG
+      if (!liveBttsDone) {
+        const pickYes = pBtts >= pBttsNo;
+        const p = pickYes ? pBtts : pBttsNo;
+        if (p >= 0.58) {
+          cands.push({ label: `${pickYes ? "KG Var" : "KG Yok"} • %${Math.round(p * 100)}`, prob: p, bg: "rgba(14,165,233,0.18)", bd: "rgba(14,165,233,0.5)", fg: "#7DD3FC" });
+        }
+      }
+
+      // Korner / Kart
+      const expCorners = Math.max(6.8, Math.min(13.8, 6.9 + totalXg * 1.15));
+      if (expCorners >= 10.3) {
+        const p = Math.min(0.76, 0.58 + (expCorners - 10.0) * 0.08);
+        cands.push({ label: `9.5+ Korner • %${Math.round(p * 100)}`, prob: p, bg: "rgba(20,184,166,0.18)", bd: "rgba(20,184,166,0.5)", fg: "#5EEAD4" });
+      }
+
+      if (!cands.length) {
+        const pickOver = pOver25 >= pUnder25;
+        const p = Math.max(0.50, pickOver ? pOver25 : pUnder25);
+        cands.push({ label: `${pickOver ? "2.5 Üst" : "2.5 Alt"} • %${Math.round(p * 100)}`, prob: p, bg: "rgba(139,92,246,0.18)", bd: "rgba(139,92,246,0.5)", fg: "#C4B5FD" });
+      }
+
+      cands.sort((a, b) => b.prob - a.prob);
+      return {
+        top: cands[0],
+        xgText: `${homeXg.toFixed(2)} - ${awayXg.toFixed(2)} xG`,
+      };
+    }
+
+    function renderBulletinDayTabs() {
+      const liveCnt = allBulletinMatches.filter(m => m.status === "LIVE").length;
+      const tabs = [
+        { offset: -1, label: `Dün (${getTrDatePrefix(-1)})` },
+        { offset: 0, label: `Bugün (${getTrDatePrefix(0)})` },
+        { offset: 1, label: `Yarın (${getTrDatePrefix(1)})` },
+        { offset: 2, label: `+2 Gün (${getTrDatePrefix(2)})` },
+      ];
+      const wrap = document.getElementById("bultenDayTabs");
+      if (!wrap) return;
+      wrap.innerHTML = tabs.map(t => `
+        <button type="button" class="day-tab ${(!bultenOnlyLive && bultenDayOffset === t.offset) ? "active" : ""}" data-offset="${t.offset}">
+          ${t.label}
+        </button>
+      `).join("") + `
+        <button type="button" class="day-tab live-tab ${bultenOnlyLive ? "active" : ""}" data-live="1">
+          🔴 Canlı (${liveCnt})
+        </button>
+      `;
+
+      wrap.querySelectorAll(".day-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (btn.dataset.live === "1") {
+            bultenOnlyLive = !bultenOnlyLive;
+          } else {
+            bultenOnlyLive = false;
+            bultenDayOffset = Number(btn.dataset.offset);
+          }
+          bultenSelectedLeague = "ALL";
+          renderBulletin();
+        });
+      });
+    }
+
+    function openMatchInSimulator(matchId) {
+      const found = allBulletinMatches.find(m => m.id === matchId);
+      if (!found) return;
+      let idx = simMatches.findIndex(m => m.id === matchId);
+      if (idx === -1) {
+        simMatches.unshift(found);
+        idx = 0;
+        const sel = document.getElementById("simMatchSelect");
+        sel.innerHTML = simMatches.map((m, i) =>
+          `<option value="${i}">${m.league} · ${m.homeTeam.name} - ${m.awayTeam.name}</option>`
+        ).join("");
+      }
+      document.getElementById("simMatchSelect").value = String(idx);
+      loadSimRostersAndRun();
+      document.getElementById("simulator")?.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function renderBulletin() {
+      renderBulletinDayTabs();
+      const targetPrefix = getTrDatePrefix(bultenDayOffset);
+      const q = bultenSearch.trim().toLowerCase();
+
+      const dayFiltered = allBulletinMatches.filter(m => {
+        if (bultenOnlyLive) return m.status === "LIVE";
+        const mt = m.matchTime || "";
+        return mt.includes(" ") ? mt.startsWith(targetPrefix) : (bultenDayOffset === 0);
+      });
+
+      // Lig sayıları
+      const leagueCounts = {};
+      dayFiltered.forEach(m => {
+        leagueCounts[m.league] = (leagueCounts[m.league] || 0) + 1;
+      });
+      const leaguesSorted = Object.keys(leagueCounts).sort((a, b) => getLeagueRank(a) - getLeagueRank(b));
+
+      const pillsEl = document.getElementById("bultenLeaguePills");
+      if (pillsEl) {
+        pillsEl.innerHTML = `
+          <button type="button" class="league-pill ${bultenSelectedLeague === "ALL" ? "active" : ""}" data-lg="ALL">
+            Tümü (${dayFiltered.length})
+          </button>
+          ${leaguesSorted.map(lg => `
+            <button type="button" class="league-pill ${bultenSelectedLeague === lg ? "active" : ""}" data-lg="${lg.replace(/"/g, "&quot;")}">
+              ${lg} (${leagueCounts[lg]})
+            </button>
+          `).join("")}
+        `;
+        pillsEl.querySelectorAll(".league-pill").forEach(p => {
+          p.addEventListener("click", () => {
+            bultenSelectedLeague = p.dataset.lg;
+            renderBulletin();
+          });
+        });
+      }
+
+      const finalMatches = dayFiltered.filter(m => {
+        if (bultenSelectedLeague !== "ALL" && m.league !== bultenSelectedLeague) return false;
+        if (!q) return true;
+        return (m.homeTeam?.name || "").toLowerCase().includes(q)
+          || (m.awayTeam?.name || "").toLowerCase().includes(q)
+          || (m.league || "").toLowerCase().includes(q);
+      });
+
+      const statusEl = document.getElementById("bultenStatusText");
+      if (statusEl) {
+        const nowStr = new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+        statusEl.textContent = `📊 ${finalMatches.length} maç listeleniyor · Son güncelleme: ${nowStr}`;
+      }
+
+      const listEl = document.getElementById("bultenList");
+      if (!listEl) return;
+      if (!finalMatches.length) {
+        listEl.innerHTML = `<div style="text-align:center; padding:30px; color:#9CA3AF; font-size:13.5px;">Bu filtrede maç bulunamadı. Farklı bir gün veya lig seçebilirsin.</div>`;
+        return;
+      }
+
+      // Lig lig grupla (Biten -> Canlı -> Başlayacak sıralı)
+      const grouped = {};
+      finalMatches.forEach(m => {
+        (grouped[m.league] = grouped[m.league] || []).push(m);
+      });
+      const groupKeys = Object.keys(grouped).sort((a, b) => getLeagueRank(a) - getLeagueRank(b));
+
+      const statusRank = (s) => (s === "LIVE" ? 0 : (s === "FT" ? 1 : 2));
+
+      listEl.innerHTML = groupKeys.map(lg => {
+        const rows = grouped[lg].sort((a, b) => {
+          const sr = statusRank(a.status) - statusRank(b.status);
+          if (sr !== 0) return sr;
+          return (a.matchTime || "").localeCompare(b.matchTime || "");
+        });
+
+        return `
+          <div class="bulten-league-group">
+            <div class="bulten-league-head">
+              <span>🏆 ${lg}</span>
+              <span style="font-size:11px; color:#9CA3AF;">${rows.length} maç</span>
+            </div>
+            ${rows.map(m => {
+              const isLive = m.status === "LIVE";
+              const isFt = m.status === "FT";
+              const timeOnly = (m.matchTime || "").split(" ").pop() || "-";
+              const timeLbl = isLive ? `🔴 ${m.liveClock || "CANLI"}` : (isFt ? "MS" : timeOnly);
+              const scoreTxt = (isLive || isFt) && m.homeScore != null ? `${m.homeScore} - ${m.awayScore}` : "vs";
+              const hReds = m.homeRedCards > 0 ? `<span class="red-card-mini" title="Kırmızı Kart"></span>`.repeat(Math.min(3, m.homeRedCards)) : "";
+              const aReds = m.awayRedCards > 0 ? `<span class="red-card-mini" title="Kırmızı Kart"></span>`.repeat(Math.min(3, m.awayRedCards)) : "";
+              const ai = computeWebAiTopPick(m);
+              const safeId = (m.id || "").replace(/'/g, "");
+
+              return `
+                <div class="bulten-row">
+                  <div class="bulten-time ${isLive ? "live" : (isFt ? "ft" : "")}">${timeLbl}</div>
+                  <div class="bulten-teams">
+                    <div class="bulten-home">${hReds}${m.homeTeam.name}</div>
+                    <div class="bulten-score ${isLive ? "live" : ""}">${scoreTxt}</div>
+                    <div class="bulten-away">${m.awayTeam.name}${aReds}</div>
+                  </div>
+                  <div class="bulten-ai-col">
+                    <span class="ai-xg-mini">${ai.xgText}</span>
+                    <span class="ai-pick-pill" style="background:${ai.top.bg}; border-color:${ai.top.bd}; color:${ai.top.fg};">
+                      ✦ ${ai.top.label}
+                    </span>
+                    <button type="button" class="mini-sim-btn" onclick="openMatchInSimulator('${safeId}')">⚡ Simüle</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("bultenSearchInput")?.addEventListener("input", (e) => {
+      bultenSearch = e.target.value || "";
+      renderBulletin();
+    });
+    document.getElementById("bultenRefreshBtn")?.addEventListener("click", () => {
+      const btn = document.getElementById("bultenRefreshBtn");
+      btn.textContent = "⏳";
+      loadLivePreview(true).finally(() => { btn.textContent = "↻ Yenile"; });
+    });
+
+    async function loadLivePreview(isAutoRefresh = false) {
       try {
         const res = await fetch(`${API_BASE}/matches`);
         if (!res.ok) return;
         const data = await res.json();
         const all = data.matches || [];
-        const list = all.slice(0, 3);
-        if (!list.length) return;
+        if (!all.length) return;
 
+        allBulletinMatches = all;
+        renderBulletin();
+
+        const list = all.slice(0, 3);
         // Telefon önizlemesini güncelle
         const box = document.getElementById("liveMatchesBox");
         const pill = document.getElementById("livePill");
-        pill.textContent = `${data.count || list.length} CANLI MAÇ`;
+        pill.textContent = `${data.count || all.length} CANLI MAÇ`;
 
         box.innerHTML = list.map((m) => {
           const isLive = m.status === "LIVE";
@@ -997,25 +1441,29 @@
           `;
         }).join("");
 
-        // Simülatör dropdown'ını bugünün gerçek maçlarıyla doldur!
-        const majorLeagues = ["Süper Lig", "Premier Lig", "La Liga", "Serie A", "Bundesliga", "Ligue 1", "Şampiyonlar Ligi"];
-        const prioritized = [
-          ...all.filter(m => majorLeagues.includes(m.league)),
-          ...all.filter(m => !majorLeagues.includes(m.league)),
-        ].slice(0, 28);
+        // İlk açılışta simülatör dropdown'ını bugünün gerçek maçlarıyla doldur
+        if (!isAutoRefresh) {
+          const majorLeagues = ["Süper Lig", "Premier Lig", "La Liga", "Serie A", "Bundesliga", "Ligue 1", "Şampiyonlar Ligi"];
+          const prioritized = [
+            ...all.filter(m => majorLeagues.includes(m.league)),
+            ...all.filter(m => !majorLeagues.includes(m.league)),
+          ].slice(0, 28);
 
-        if (prioritized.length) {
-          simMatches = prioritized;
-          const sel = document.getElementById("simMatchSelect");
-          sel.innerHTML = simMatches.map((m, i) =>
-            `<option value="${i}">${m.league} · ${m.homeTeam.name} - ${m.awayTeam.name}</option>`
-          ).join("");
-          loadSimRostersAndRun();
+          if (prioritized.length) {
+            simMatches = prioritized;
+            const sel = document.getElementById("simMatchSelect");
+            sel.innerHTML = simMatches.map((m, i) =>
+              `<option value="${i}">${m.league} · ${m.homeTeam.name} - ${m.awayTeam.name}</option>`
+            ).join("");
+            loadSimRostersAndRun();
+          }
         }
       } catch (_) {}
     }
-    loadLivePreview();
+    loadLivePreview(false);
     loadSimRostersAndRun();
+    // Her 45 saniyede canlı skorları otomatik yenile
+    setInterval(() => loadLivePreview(true), 45000);
 
     // ====== 2. GÜNCEL KADRO KURMA (İLK 11 OLUŞTURUCU) ======
     const FORMATIONS = {
