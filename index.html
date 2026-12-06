@@ -471,9 +471,23 @@
 
     /* SEKMELİ TEMİZ SAYFA GÖRÜNÜMÜ */
     .nav-links a.nav-active { color: #60A5FA; font-weight: 800; }
+    /* İkinci sekme çubuğu sadece mobilde (üst menü gizlenince) görünür — masaüstünde tekrar yok! */
     .view-bar {
-      display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px;
+      display: none; gap: 8px; overflow-x: auto; padding: 10px 0 6px;
       border-bottom: 1px solid #232833; margin-bottom: 8px;
+    }
+    @media (max-width: 820px) {
+      .view-bar { display: flex; }
+    }
+    .hero-compact {
+      display: grid; grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px; align-items: center; padding: 20px 0 14px;
+    }
+    .hero-compact h1 { font-size: clamp(24px, 3vw, 32px); margin-bottom: 6px; }
+    .hero-compact .hero-desc { font-size: 13.5px; margin-bottom: 0; }
+    .hero-compact .waitlist-box { margin-bottom: 0; padding: 13px 15px; }
+    @media (max-width: 820px) {
+      .hero-compact { grid-template-columns: 1fr; text-align: left; padding: 14px 0 10px; gap: 12px; }
     }
     .view-pill {
       white-space: nowrap; background: #15181F; border: 1px solid #232833;
@@ -515,79 +529,30 @@
 
     <div class="view-pane active" data-pane="bulten">
 
-    <section class="hero">
+    <section class="hero-compact">
       <div>
-        <div class="badge"><span class="live-dot"></span> YAPAY ZEKA FUTBOL ANALİZ ASİSTANI</div>
-        <h1>Futbolu Sadece İzleme,<br /><span>Veriyle Oku.</span></h1>
+        <div class="badge" style="margin-bottom:8px;"><span class="live-dot"></span> YAPAY ZEKA FUTBOL ANALİZ ASİSTANI</div>
+        <h1>Futbolu Sadece İzleme, <span>Veriyle Oku.</span></h1>
         <p class="hero-desc">
-          Süper Lig, 5 Büyük Lig ve tüm alt liglerde canlı skor, yeşil saha İlk 11 & oyuncu reytingleri,
-          öz-kalibrasyonlu Dixon-Coles xG motoru ve Taktika AI maç analizi tek uygulamada.
+          Süper Lig, 5 Büyük Lig ve dünya liglerinde canlı skor, resmi/muhtemel İlk 11, oyuncu kariyerleri ve Dixon-Coles xG analizi.
         </p>
-
-        <!-- ÜCRETSİZ NETLIFY FORMS ERKEN ERİŞİM KAYIT KUTUSU -->
-        <div class="waitlist-box">
-          <div class="waitlist-title">🎁 Erken Erişim Listesine Katıl (İlk 100 Kişiye 1 Ay Plus Hediye!)</div>
-          <div class="waitlist-sub">Google Play'de yayına girdiğimiz an ilk senin haberin olsun.</div>
-          <form class="waitlist-form" name="taktika-waitlist" method="POST" data-netlify="true" id="waitlistForm">
-            <input type="hidden" name="form-name" value="taktika-waitlist" />
-            <input type="email" name="email" placeholder="E-posta adresin..." required />
-            <button type="submit" class="btn btn-primary">Kayıt Ol</button>
-          </form>
-          <div id="formMsg" class="form-msg">✓ Harika! Erken erişim listesine eklendin.</div>
-        </div>
-
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <a class="btn btn-primary" href="#bulten" onclick="document.getElementById('bulten')?.scrollIntoView({behavior:'smooth'}); return false;">⚽ Canlı Bülten</a>
-          <a class="btn btn-secondary" href="#simulator" onclick="switchWebView('simulator'); return false;">⚡ Maç Simüle Et</a>
-          <a class="btn btn-secondary" href="#kadro" onclick="switchWebView('kadro'); return false;">🏟️ Güncel Kadro Kur</a>
-        </div>
       </div>
 
-      <!-- CANLI VERİ ÇEKEN TELEFON ÖNİZLEMESİ -->
-      <div class="phone">
-        <div class="phone-top">
-          <div class="phone-brand">
-            <img src="icon.png" alt="Taktika" />
-            <span>Taktika Bülten</span>
-          </div>
-          <span class="phone-pill" id="livePill">CANLI VERİ</span>
-        </div>
-        <div id="liveMatchesBox">
-          <div class="match-item">
-            <div class="match-league"><span>Süper Lig</span><span>MAÇ SONU</span></div>
-            <div class="match-row">
-              <span class="match-team">Galatasaray</span>
-              <span class="match-score">3 - 2</span>
-              <span class="match-team right">Ç. Rizespor</span>
-            </div>
-          </div>
-          <div class="match-item">
-            <div class="match-league"><span>Premier Lig</span><span>TAKTİKA AI</span></div>
-            <div class="match-row">
-              <span class="match-team">Arsenal</span>
-              <span class="match-score live">2.5 Üst</span>
-              <span class="match-team right">Chelsea</span>
-            </div>
-          </div>
-          <div class="match-item">
-            <div class="match-league"><span>Şampiyonlar Ligi</span><span>TAKTİKA AI</span></div>
-            <div class="match-row">
-              <span class="match-team">Real Madrid</span>
-              <span class="match-score live">9.5 Korner</span>
-              <span class="match-team right">Bayern</span>
-            </div>
-          </div>
-        </div>
-        <div class="phone-footer">
-          ✦ Taktika AI • Gol, Taraf, Korner & Kart Öz-Kalibrasyon Motoru
-        </div>
+      <!-- KOMPAKT ERKEN ERİŞİM KAYIT KUTUSU -->
+      <div class="waitlist-box">
+        <div class="waitlist-title">🎁 Mobil Uygulama Erken Erişim (İlk 100 Kişiye 1 Ay Plus Hediye!)</div>
+        <div class="waitlist-sub" style="margin-bottom:8px;">Google Play'de yayına girdiğimiz an ilk senin haberin olsun.</div>
+        <form class="waitlist-form" name="taktika-waitlist" method="POST" data-netlify="true" id="waitlistForm">
+          <input type="hidden" name="form-name" value="taktika-waitlist" />
+          <input type="email" name="email" placeholder="E-posta adresin..." required />
+          <button type="submit" class="btn btn-primary" style="padding:9px 16px;">Kayıt Ol</button>
+        </form>
+        <div id="formMsg" class="form-msg">✓ Harika! Erken erişim listesine eklendin.</div>
       </div>
     </section>
 
-    <!-- 0. CANLI BÜLTEN & AI TAHMİN MERKEZİ -->
-    <section id="bulten" class="block">
-      <h2 class="section-title">⚽ Canlı Bülten &amp; Taktika AI Tahminleri</h2>
-      <p class="section-sub">Ligini ve günü seç, canlı skorları anlık takip et; her maçın yanında en olası AI tahminini ve xG beklentisini gör.</p>
+    <!-- 0. CANLI BÜLTEN & AI TAHMİN MERKEZİ (SAYFA AÇILIR AÇILMAZ GÖRÜNÜR) -->
+    <section id="bulten" class="block" style="padding-top:10px;">
       <div class="tool-box">
         <div class="bulten-top">
           <div class="day-tabs" id="bultenDayTabs"></div>
@@ -2211,30 +2176,30 @@
         renderBulletin();
         renderDynamicDailyCombos(all);
 
-        const list = all.slice(0, 3);
-        // Telefon önizlemesini güncelle
         const box = document.getElementById("liveMatchesBox");
         const pill = document.getElementById("livePill");
-        pill.textContent = `${data.count || all.length} CANLI MAÇ`;
-
-        box.innerHTML = list.map((m) => {
-          const isLive = m.status === "LIVE";
-          const isFt = m.status === "FT";
-          const scoreText = (isLive || isFt) && m.homeScore != null
-            ? `${m.homeScore} - ${m.awayScore}`
-            : (m.matchTime || "").split(" ").pop();
-          const rightLbl = isLive ? (m.liveClock || "CANLI") : (isFt ? "MS" : (m.matchTime || ""));
-          return `
-            <div class="match-item">
-              <div class="match-league"><span>${m.league}</span><span>${rightLbl}</span></div>
-              <div class="match-row">
-                <span class="match-team">${m.homeTeam.name}</span>
-                <span class="match-score ${isLive ? "live" : ""}">${scoreText}</span>
-                <span class="match-team right">${m.awayTeam.name}</span>
+        if (box && pill) {
+          const list = all.slice(0, 3);
+          pill.textContent = `${data.count || all.length} CANLI MAÇ`;
+          box.innerHTML = list.map((m) => {
+            const isLive = m.status === "LIVE";
+            const isFt = m.status === "FT";
+            const scoreText = (isLive || isFt) && m.homeScore != null
+              ? `${m.homeScore} - ${m.awayScore}`
+              : (m.matchTime || "").split(" ").pop();
+            const rightLbl = isLive ? (m.liveClock || "CANLI") : (isFt ? "MS" : (m.matchTime || ""));
+            return `
+              <div class="match-item">
+                <div class="match-league"><span>${m.league}</span><span>${rightLbl}</span></div>
+                <div class="match-row">
+                  <span class="match-team">${m.homeTeam.name}</span>
+                  <span class="match-score ${isLive ? "live" : ""}">${scoreText}</span>
+                  <span class="match-team right">${m.awayTeam.name}</span>
+                </div>
               </div>
-            </div>
-          `;
-        }).join("");
+            `;
+          }).join("");
+        }
 
         // İlk açılışta simülatör dropdown'ını bugünün gerçek maçlarıyla doldur
         if (!isAutoRefresh) {
