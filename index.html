@@ -321,7 +321,34 @@
       display: flex; align-items: center; justify-content: space-between;
       padding: 10px 14px; background: linear-gradient(90deg, rgba(37,99,235,0.16), rgba(15,23,42,0.4));
       border-bottom: 1px solid #232833; font-size: 12.5px; font-weight: 800; color: #93C5FD;
+      cursor: pointer; transition: background 0.16s ease;
     }
+    .bulten-league-head:hover {
+      background: linear-gradient(90deg, rgba(37,99,235,0.32), rgba(24,34,56,0.75));
+    }
+    .bulten-league-go {
+      font-size: 11px; font-weight: 700; color: #93C5FD;
+      background: rgba(37,99,235,0.16); border: 1px solid rgba(59,130,246,0.35);
+      padding: 2px 9px; border-radius: 999px;
+    }
+    .stat-mini-bar-wrap {
+      height: 6px; border-radius: 999px; background: #1C212C; overflow: hidden; margin-top: 4px;
+    }
+    .stat-mini-bar {
+      height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563EB, #22C55E);
+    }
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 720px) { .settings-grid { grid-template-columns: 1fr; } }
+    .settings-card {
+      background: #0C0E12; border: 1px solid #232833; border-radius: 14px; padding: 15px;
+    }
+    .settings-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid rgba(35,40,51,0.7);
+      font-size: 12.5px; color: #E5E7EB;
+    }
+    .settings-row:last-child { border-bottom: none; }
+    .settings-toggle { width: 42px; height: 22px; accent-color: #22C55E; cursor: pointer; }
     .bulten-row {
       display: grid; grid-template-columns: 74px 1fr 270px;
       align-items: center; gap: 12px; padding: 11px 14px;
@@ -636,7 +663,7 @@
         <a href="#simulator" data-view-link="simulator" onclick="switchWebView('simulator'); return false;">Simülatör</a>
         <a href="#kadro" data-view-link="kadro" onclick="switchWebView('kadro'); return false;">Kadro Kur</a>
         <a href="#analizler" data-view-link="analizler" onclick="switchWebView('analizler'); return false;">AI Analizleri</a>
-        <a href="#arena" id="headerProfilePill" class="nav-profile-pill" data-view-link="arena" onclick="switchWebView('arena'); return false;">👤 Profilim</a>
+        <a href="#arena" id="headerProfilePill" class="nav-profile-pill" data-view-link="arena" onclick="switchWebView('arena'); switchArenaTab('settings'); return false;">👤 Profilim</a>
         <a class="nav-x" href="https://x.com/taktikaapp" target="_blank">𝕏 @taktikaapp</a>
       </nav>
     </header>
@@ -976,6 +1003,7 @@
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                 <strong id="arenaProfileNick" style="font-size:16px; color:#FFFFFF;">Taktika Taraftarı</strong>
                 <button type="button" class="mini-sim-btn" onclick="editArenaNick()">✏️ Ad Değiştir</button>
+                <button type="button" class="mini-sim-btn" onclick="switchArenaTab('settings')" style="border-color:rgba(59,130,246,0.5); color:#93C5FD;">⚙️ Ayarlar</button>
               </div>
               <div id="arenaProfileStats" style="font-size:12px; color:#93C5FD; margin-top:2px;">🏆 0 TaktikaPuan · Quiz En İyi: -/5</div>
             </div>
@@ -990,6 +1018,7 @@
         <button type="button" class="day-tab active" data-arena="vs" onclick="switchArenaTab('vs')">⚔️ 1v1 Oyuncu Karşılaştır</button>
         <button type="button" class="day-tab" data-arena="pred" onclick="switchArenaTab('pred')">📋 Sezon Sonu Tahminim</button>
         <button type="button" class="day-tab" data-arena="quiz" onclick="switchArenaTab('quiz')">🧠 Günün 5 Soruluk Testi</button>
+        <button type="button" class="day-tab" data-arena="settings" onclick="switchArenaTab('settings')">⚙️ Profil &amp; Ayarlar</button>
       </div>
 
       <!-- ALT SEKME 1: 1v1 OYUNCU KARŞILAŞTIR -->
@@ -1067,6 +1096,79 @@
           <span id="quizProgressPill" class="phone-pill">Soru 1 / 5</span>
         </div>
         <div id="quizBodyBox"></div>
+      </div>
+
+      <!-- ALT SEKME 4: PROFİL & UYGULAMA AYARLARI -->
+      <div id="arenaPaneSettings" class="tool-box" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+          <div>
+            <strong style="font-size:15px; color:#FFFFFF;">⚙️ Profilim &amp; Uygulama Ayarları</strong>
+            <div style="font-size:12px; color:#9CA3AF;">Tercihlerin tarayıcında otomatik kaydedilir ve bültene anında uygulanır.</div>
+          </div>
+          <span id="settingsSaveToast" style="font-size:12px; font-weight:800; color:#4ADE80;"></span>
+        </div>
+
+        <div class="settings-grid">
+          <div class="settings-card">
+            <div style="font-weight:800; color:#FFFFFF; font-size:13.5px; margin-bottom:10px;">👤 Profil &amp; Favoriler</div>
+            <div style="margin-bottom:10px;">
+              <label style="display:block; font-size:11.5px; color:#9CA3AF; margin-bottom:4px;">Takma Ad (Sohbet &amp; Profil)</label>
+              <input id="setNickInp" type="text" maxlength="22" placeholder="Örn: TaktikaUzmanı" style="width:100%; background:#15181F; border:1px solid #2B313F; color:#FFFFFF; padding:8px 10px; border-radius:9px; font-size:13px;" />
+            </div>
+            <div style="margin-bottom:10px;">
+              <label style="display:block; font-size:11.5px; color:#9CA3AF; margin-bottom:4px;">Favori Takım</label>
+              <input id="setFavTeamInp" type="text" maxlength="28" placeholder="Örn: Galatasaray, Fenerbahçe, Beşiktaş..." style="width:100%; background:#15181F; border:1px solid #2B313F; color:#FFFFFF; padding:8px 10px; border-radius:9px; font-size:13px;" />
+            </div>
+            <div style="margin-bottom:12px;">
+              <label style="display:block; font-size:11.5px; color:#9CA3AF; margin-bottom:4px;">Favori Lig (Bültende en üstte görünür)</label>
+              <select id="setFavLeagueSel" style="width:100%; background:#15181F; border:1px solid #2B313F; color:#FFFFFF; padding:8px 10px; border-radius:9px; font-size:13px;"></select>
+            </div>
+            <button type="button" class="btn-primary" onclick="saveUserSettingsFromUi()" style="width:100%; justify-content:center;">💾 Profil &amp; Ayarları Kaydet</button>
+          </div>
+
+          <div class="settings-card">
+            <div style="font-weight:800; color:#FFFFFF; font-size:13.5px; margin-bottom:10px;">🔔 Canlı Skor &amp; Bildirim Tercihleri</div>
+            <div class="settings-row">
+              <div>
+                <div style="font-weight:700; color:#FFFFFF;">⚽ Gol Animasyonu</div>
+                <div style="font-size:11px; color:#9CA3AF;">Gol olunca skor kutusu yeşil yanıp sönsün</div>
+              </div>
+              <input id="setGoalAnimChk" type="checkbox" class="settings-toggle" onchange="saveUserSettingsFromUi()" />
+            </div>
+            <div class="settings-row">
+              <div>
+                <div style="font-weight:700; color:#FFFFFF;">🔊 Gol Bildirim Sesi</div>
+                <div style="font-size:11px; color:#9CA3AF;">Canlı maçta gol olduğunda hafif ses çalsın</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <button type="button" class="mini-sim-btn" onclick="playGoalChime()">🔊 Test</button>
+                <input id="setGoalSoundChk" type="checkbox" class="settings-toggle" onchange="saveUserSettingsFromUi()" />
+              </div>
+            </div>
+            <div class="settings-row">
+              <div>
+                <div style="font-weight:700; color:#FFFFFF;">🔄 Canlı Yenileme Aralığı</div>
+                <div style="font-size:11px; color:#9CA3AF;">Skorların otomatik güncellenme sıklığı</div>
+              </div>
+              <select id="setRefreshSecSel" onchange="saveUserSettingsFromUi()" style="background:#15181F; border:1px solid #2B313F; color:#FFFFFF; padding:5px 8px; border-radius:8px; font-size:12px;">
+                <option value="30">30 saniye</option>
+                <option value="45">45 saniye</option>
+                <option value="60">60 saniye</option>
+                <option value="0">Kapalı</option>
+              </select>
+            </div>
+            <div class="settings-row">
+              <div>
+                <div style="font-weight:700; color:#FFFFFF;">💾 Veri Yönetimi</div>
+                <div style="font-size:11px; color:#9CA3AF;">TaktikaPuan ve tahminlerini yedekle veya sıfırla</div>
+              </div>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="mini-sim-btn" onclick="exportUserProfileJson()">⬇️ Yedekle</button>
+                <button type="button" class="mini-sim-btn" onclick="resetUserProfileData()" style="color:#F87171; border-color:rgba(239,68,68,0.4);">🗑️ Sıfırla</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
     </div><!-- /view-pane arena -->
@@ -1882,7 +1984,46 @@
       "ABD MLS", "Brezilya Serie A", "Arjantin Primera",
     ];
 
+    function getUserSettings() {
+      try {
+        const raw = localStorage.getItem("taktika_web_settings");
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          favTeam: parsed.favTeam || "",
+          favLeague: parsed.favLeague || "Süper Lig",
+          goalAnim: parsed.goalAnim !== false,
+          goalSound: parsed.goalSound === true,
+          refreshSec: typeof parsed.refreshSec === "number" ? parsed.refreshSec : 45,
+        };
+      } catch (_) {
+        return { favTeam: "", favLeague: "Süper Lig", goalAnim: true, goalSound: false, refreshSec: 45 };
+      }
+    }
+
+    function playGoalChime() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + i * 0.09);
+          gain.gain.setValueAtTime(0.08, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.26);
+        });
+      } catch (_) {}
+    }
+
     function getLeagueRank(lg) {
+      const favLg = getUserSettings().favLeague;
+      if (favLg && lg === favLg) return -1;
       const idx = BULTEN_LEAGUE_ORDER.indexOf(lg);
       return idx === -1 ? 99 : idx;
     }
@@ -2108,9 +2249,23 @@
     function renderStandingsPills() {
       const el = document.getElementById("standingsLeaguePills");
       if (!el) return;
-      el.innerHTML = STANDINGS_LEAGUES.map(lg => `
-        <button type="button" class="league-pill ${lg === activeStandingsLeague ? "active" : ""}" onclick="loadStandingsTab('${lg}')">${lg}</button>
-      `).join("");
+      el.innerHTML = STANDINGS_LEAGUES.map(lg => {
+        const safeLg = lg.replace(/'/g, "\\'");
+        return `<button type="button" class="league-pill ${lg === activeStandingsLeague ? "active" : ""}" onclick="loadStandingsTab('${safeLg}')">${lg}</button>`;
+      }).join("");
+      const activeBtn = el.querySelector(".league-pill.active");
+      if (activeBtn && activeBtn.scrollIntoView) {
+        activeBtn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
+    }
+
+    function openLeagueHub(league) {
+      if (!league) return;
+      if (!STANDINGS_LEAGUES.includes(league)) {
+        STANDINGS_LEAGUES.unshift(league);
+      }
+      activeStandingsLeague = league;
+      switchWebView("puan");
     }
 
     async function loadStandingsTab(league) {
@@ -2399,13 +2554,16 @@
       localStorage.setItem("taktika_web_nick", nick);
       const pts = getArenaPoints();
       const bestQuiz = localStorage.getItem("taktika_web_quiz_best") || "-";
+      const cfg = getUserSettings();
       const nickEl = document.getElementById("arenaProfileNick");
       const statsEl = document.getElementById("arenaProfileStats");
       const predEl = document.getElementById("arenaSavedPredBadge");
       if (nickEl) nickEl.textContent = nick;
       const hdrPill = document.getElementById("headerProfilePill");
       if (hdrPill) hdrPill.textContent = `👤 ${nick.slice(0, 14)}`;
-      if (statsEl) statsEl.textContent = `🏆 ${pts} TaktikaPuan · Günlük Test En İyi: ${bestQuiz}/5`;
+      const favBit = cfg.favTeam ? ` · ❤️ ${cfg.favTeam}` : "";
+      if (statsEl) statsEl.textContent = `🏆 ${pts} TaktikaPuan · Günlük Test En İyi: ${bestQuiz}/5${favBit}`;
+      syncSettingsUiFromStorage();
 
       const rawPred = localStorage.getItem("taktika_my_season_pred");
       if (predEl) {
@@ -2429,11 +2587,93 @@
       }
     }
 
+    function syncSettingsUiFromStorage() {
+      const cfg = getUserSettings();
+      const nickInp = document.getElementById("setNickInp");
+      const favTeamInp = document.getElementById("setFavTeamInp");
+      const favLgSel = document.getElementById("setFavLeagueSel");
+      const animChk = document.getElementById("setGoalAnimChk");
+      const soundChk = document.getElementById("setGoalSoundChk");
+      const refSel = document.getElementById("setRefreshSecSel");
+
+      if (nickInp) nickInp.value = localStorage.getItem("taktika_web_nick") || "";
+      if (favTeamInp) favTeamInp.value = cfg.favTeam || "";
+      if (favLgSel) {
+        if (!favLgSel.options.length) {
+          favLgSel.innerHTML = STANDINGS_LEAGUES.map(lg => `<option value="${lg}">${lg}</option>`).join("");
+        }
+        favLgSel.value = STANDINGS_LEAGUES.includes(cfg.favLeague) ? cfg.favLeague : "Süper Lig";
+      }
+      if (animChk) animChk.checked = cfg.goalAnim !== false;
+      if (soundChk) soundChk.checked = cfg.goalSound === true;
+      if (refSel) refSel.value = String(cfg.refreshSec);
+    }
+
+    function saveUserSettingsFromUi() {
+      const nickInp = document.getElementById("setNickInp");
+      const favTeamInp = document.getElementById("setFavTeamInp");
+      const favLgSel = document.getElementById("setFavLeagueSel");
+      const animChk = document.getElementById("setGoalAnimChk");
+      const soundChk = document.getElementById("setGoalSoundChk");
+      const refSel = document.getElementById("setRefreshSecSel");
+
+      if (nickInp && nickInp.value.trim().length >= 2) {
+        localStorage.setItem("taktika_web_nick", nickInp.value.trim().slice(0, 22));
+      }
+      const nextCfg = {
+        favTeam: favTeamInp ? favTeamInp.value.trim().slice(0, 28) : "",
+        favLeague: favLgSel ? favLgSel.value : "Süper Lig",
+        goalAnim: animChk ? animChk.checked : true,
+        goalSound: soundChk ? soundChk.checked : false,
+        refreshSec: refSel ? parseInt(refSel.value, 10) : 45,
+      };
+      localStorage.setItem("taktika_web_settings", JSON.stringify(nextCfg));
+      activeStandingsLeague = nextCfg.favLeague || "Süper Lig";
+      restartLiveRefreshTimer();
+      renderArenaProfile();
+      renderBulletin();
+      const toast = document.getElementById("settingsSaveToast");
+      if (toast) {
+        toast.textContent = "✅ Ayarlar kaydedildi!";
+        setTimeout(() => { if (toast) toast.textContent = ""; }, 2600);
+      }
+    }
+
+    function exportUserProfileJson() {
+      const payload = {
+        nick: localStorage.getItem("taktika_web_nick") || "",
+        points: getArenaPoints(),
+        quizBest: localStorage.getItem("taktika_web_quiz_best") || "-",
+        settings: getUserSettings(),
+        seasonPred: JSON.parse(localStorage.getItem("taktika_my_season_pred") || "null"),
+        exportedAt: new Date().toISOString(),
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "taktika-profil-yedek.json";
+      a.click();
+    }
+
+    function resetUserProfileData() {
+      if (!confirm("TaktikaPuan, sezon tahmini ve tüm ayarların sıfırlansın mı?")) return;
+      localStorage.removeItem("taktika_web_points");
+      localStorage.removeItem("taktika_web_quiz_best");
+      localStorage.removeItem("taktika_my_season_pred");
+      localStorage.removeItem("taktika_web_settings");
+      renderArenaProfile();
+      restartLiveRefreshTimer();
+      renderBulletin();
+    }
+
     function switchArenaTab(tab) {
       document.querySelectorAll("[data-arena]").forEach(b => b.classList.toggle("active", b.dataset.arena === tab));
       document.getElementById("arenaPaneVs").style.display = tab === "vs" ? "block" : "none";
       document.getElementById("arenaPanePred").style.display = tab === "pred" ? "block" : "none";
       document.getElementById("arenaPaneQuiz").style.display = tab === "quiz" ? "block" : "none";
+      const setPane = document.getElementById("arenaPaneSettings");
+      if (setPane) setPane.style.display = tab === "settings" ? "block" : "none";
+      if (tab === "settings") syncSettingsUiFromStorage();
     }
 
     function initArenaOnce() {
@@ -3075,77 +3315,217 @@
       `;
     }
 
-    async function renderLeagueStatsAndFixtures(league, rows) {
+    let activeLeagueStatsSubtab = "teams";
+    let activeLeagueFixtureFilter = "ALL";
+    let _lastLeagueStatsCtx = { league: "Süper Lig", rows: [], scorers: [], loadedFor: "" };
+
+    function switchLeagueStatsSubtab(tab) {
+      activeLeagueStatsSubtab = tab;
+      renderLeagueStatsBody();
+    }
+
+    function setLeagueFixtureFilter(flt) {
+      activeLeagueFixtureFilter = flt;
+      renderLeagueFixturesBody(_lastLeagueStatsCtx.league);
+    }
+
+    function renderLeagueStatsBody() {
       const statsEl = document.getElementById("leagueStatsInsights");
-      const fixTitle = document.getElementById("leagueFixtureTitle");
-      const fixEl = document.getElementById("leagueWeeklyFixtures");
-      if (fixTitle) fixTitle.textContent = `📅 ${league} • Haftanın Fikstürü & Sonuçları`;
-
-      if (statsEl && rows.length) {
-        const bestGd = [...rows].sort((a, b) => (b.gd || 0) - (a.gd || 0))[0];
-        const mostWins = [...rows].sort((a, b) => (b.won || 0) - (a.won || 0))[0];
-        const fewestLosses = [...rows].sort((a, b) => (a.lost || 0) - (b.lost || 0))[0];
-
-        statsEl.innerHTML = `
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
-            <div class="sim-metric"><small>En İyi Averaj</small><strong style="color:#4ADE80;">${bestGd.team} (${bestGd.gd > 0 ? "+" + bestGd.gd : bestGd.gd})</strong></div>
-            <div class="sim-metric"><small>En Çok Galibiyet</small><strong style="color:#60A5FA;">${mostWins.team} (${mostWins.won}G)</strong></div>
-            <div class="sim-metric"><small>En Az Mağlubiyet</small><strong style="color:#FCD34D;">${fewestLosses.team} (${fewestLosses.lost}M)</strong></div>
-            <div class="sim-metric"><small>Lider Puan Ort.</small><strong style="color:#C4B5FD;">${(rows[0].points / Math.max(1, rows[0].played)).toFixed(2)} p/maç</strong></div>
-          </div>
-          <div id="leagueTopScorersBox" style="font-size:12px; color:#9CA3AF;">⏳ Ligin öne çıkan golcüleri yükleniyor...</div>
-        `;
-
-        // İlk 4 sıradaki takımların kadrosundan gerçek sezon golcülerini topla!
-        try {
-          const topTeams = rows.slice(0, 4);
-          const rosters = await Promise.all(topTeams.map(r => fetchTeamRosterCached(r.team, league)));
-          const scorers = [];
-          rosters.forEach((rost, idx) => {
-            (rost || []).forEach(p => {
-              if ((p.goals || 0) > 0) scorers.push({ name: p.name, team: topTeams[idx].team, goals: p.goals, assists: p.assists || 0 });
-            });
-          });
-          scorers.sort((a, b) => (b.goals - a.goals) || (b.assists - a.assists));
-          const scBox = document.getElementById("leagueTopScorersBox");
-          if (scBox) {
-            if (scorers.length) {
-              scBox.innerHTML = `<div style="font-weight:800; color:#FFFFFF; margin-bottom:6px;">⚽ Öne Çıkan Golcüler (İlk 4 Takım)</div>` +
-                scorers.slice(0, 6).map((s, i) => `
-                  <div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid rgba(35,40,51,0.7);">
-                    <span><strong style="color:#FFFFFF;">${i + 1}. ${s.name}</strong> <span style="color:#9CA3AF; font-size:11px;">(${s.team})</span></span>
-                    <span style="color:#4ADE80; font-weight:900;">${s.goals}G · ${s.assists}A</span>
-                  </div>
-                `).join("");
-            } else {
-              scBox.textContent = "Bu lig için oyuncu gol verisi şu an sınırlı.";
-            }
-          }
-        } catch (_) {}
+      if (!statsEl) return;
+      const { league, rows, scorers, loadedFor } = _lastLeagueStatsCtx;
+      if (!rows || !rows.length) {
+        statsEl.innerHTML = `<div style="color:#9CA3AF; font-size:12.5px;">Bu lig için istatistik verisi bulunamadı.</div>`;
+        return;
       }
 
-      if (fixEl) {
-        const lgMatches = allBulletinMatches
-          .filter(m => m.league === league)
-          .sort((a, b) => (a.matchTime || "").localeCompare(b.matchTime || ""));
-        if (!lgMatches.length) {
-          fixEl.innerHTML = `<div style="color:#9CA3AF; font-size:12.5px;">Bu hafta için ${league} maçı listelenmedi.</div>`;
-        } else {
-          fixEl.innerHTML = lgMatches.map(m => {
-            const isLive = m.status === "LIVE";
-            const isFt = m.status === "FT";
-            const sc = (isLive || isFt) && m.homeScore != null ? `${m.homeScore} - ${m.awayScore}` : (m.matchTime || "").split(" ").pop();
-            const safeId = (m.id || "").replace(/'/g, "");
+      const tabBar = `
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+          <button type="button" class="day-tab ${activeLeagueStatsSubtab === "teams" ? "active" : ""}" onclick="switchLeagueStatsSubtab('teams')" style="padding:5px 11px; font-size:11.5px;">📊 Takım İstatistikleri</button>
+          <button type="button" class="day-tab ${activeLeagueStatsSubtab === "players" ? "active" : ""}" onclick="switchLeagueStatsSubtab('players')" style="padding:5px 11px; font-size:11.5px;">⚽ Gol & Asist Krallığı</button>
+          <button type="button" class="day-tab ${activeLeagueStatsSubtab === "form" ? "active" : ""}" onclick="switchLeagueStatsSubtab('form')" style="padding:5px 11px; font-size:11.5px;">🔥 Puan & Galibiyet %</button>
+        </div>
+      `;
+
+      if (activeLeagueStatsSubtab === "teams") {
+        const bestGd = [...rows].sort((a, b) => (b.gd || 0) - (a.gd || 0));
+        const mostWins = [...rows].sort((a, b) => (b.won || 0) - (a.won || 0));
+        const fewestLosses = [...rows].sort((a, b) => (a.lost || 0) - (b.lost || 0));
+        const avgPts = (rows.reduce((s, r) => s + (r.points || 0), 0) / rows.length).toFixed(1);
+        const totalPlayed = rows.reduce((s, r) => s + (r.played || 0), 0);
+        const totalDraws = rows.reduce((s, r) => s + (r.draw || 0), 0);
+        const drawPct = totalPlayed > 0 ? Math.round((totalDraws / totalPlayed) * 100) : 25;
+        const maxGd = Math.max(1, ...bestGd.slice(0, 5).map(x => Math.max(1, x.gd || 0)));
+
+        statsEl.innerHTML = tabBar + `
+          <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-bottom:12px;">
+            <div class="sim-metric"><small>En İyi Averaj</small><strong style="color:#4ADE80;">${bestGd[0].team} (${bestGd[0].gd > 0 ? "+" + bestGd[0].gd : bestGd[0].gd})</strong></div>
+            <div class="sim-metric"><small>En Çok Galibiyet</small><strong style="color:#60A5FA;">${mostWins[0].team} (${mostWins[0].won}G)</strong></div>
+            <div class="sim-metric"><small>En Sağlam Savunma</small><strong style="color:#FCD34D;">${fewestLosses[0].team} (${fewestLosses[0].lost}M)</strong></div>
+            <div class="sim-metric"><small>Lig Ort. Puan / Beraberlik</small><strong style="color:#C4B5FD;">${avgPts}p · %${drawPct} B</strong></div>
+          </div>
+          <div style="font-weight:800; color:#FFFFFF; font-size:12.5px; margin-bottom:6px;">🚀 Top 5 Averaj & Hücum Gücü</div>
+          ${bestGd.slice(0, 5).map((r, i) => {
+            const w = Math.max(12, Math.min(100, Math.round((Math.max(0, r.gd || 0) / maxGd) * 100)));
             return `
-              <div onclick="openMatchDetailModal('${safeId}')" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 9px; border-radius:9px; background:#0C0E12; border:1px solid #232833; margin-bottom:6px; cursor:pointer; font-size:12px;">
-                <span style="color:#9CA3AF; font-size:11px; min-width:44px;">${(m.matchTime || "").slice(0, 5)}</span>
-                <span style="flex:1; font-weight:700; color:#FFFFFF; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${m.homeTeam.name} - ${m.awayTeam.name}</span>
-                <span style="font-weight:900; padding:2px 8px; border-radius:6px; background:${isLive ? "rgba(34,197,94,0.2)" : "#15181F"}; color:${isLive ? "#4ADE80" : (isFt ? "#93C5FD" : "#E5E7EB")};">${isLive ? "🔴 " + sc : sc}</span>
+              <div style="margin-bottom:7px;">
+                <div style="display:flex; justify-content:space-between; font-size:12px;">
+                  <span><strong style="color:#FFFFFF;">${i + 1}. ${r.team}</strong> <span style="color:#9CA3AF; font-size:11px;">(${r.played}O · ${r.won}G ${r.draw}B ${r.lost}M)</span></span>
+                  <strong style="color:${r.gd >= 0 ? "#4ADE80" : "#F87171"};">${r.gd > 0 ? "+" + r.gd : r.gd} AV</strong>
+                </div>
+                <div class="stat-mini-bar-wrap"><div class="stat-mini-bar" style="width:${w}%;"></div></div>
               </div>
             `;
-          }).join("");
+          }).join("")}
+        `;
+      } else if (activeLeagueStatsSubtab === "players") {
+        if (loadedFor !== league) {
+          statsEl.innerHTML = tabBar + `<div style="color:#9CA3AF; font-size:12.5px; padding:12px 0;">⏳ ${league} oyuncu gol & asist liderleri çekiliyor...</div>`;
+          return;
         }
+        if (!scorers.length) {
+          statsEl.innerHTML = tabBar + `<div style="color:#9CA3AF; font-size:12.5px; padding:10px 0;">Bu lig için detaylı oyuncu gol verisi şu an ESPN'de sınırlı.</div>`;
+          return;
+        }
+        const byAssists = [...scorers].filter(x => x.assists > 0).sort((a, b) => (b.assists - a.assists) || (b.goals - a.goals));
+        statsEl.innerHTML = tabBar + `
+          <div style="font-weight:800; color:#FFFFFF; font-size:12.5px; margin-bottom:6px;">⚽ Gol Krallığı (İlk 6 Takım)</div>
+          <table class="md-career-tbl" style="margin-bottom:12px;">
+            <thead><tr><th>#</th><th>Oyuncu</th><th>Takım</th><th>M</th><th>G</th><th>A</th></tr></thead>
+            <tbody>
+              ${scorers.slice(0, 10).map((s, i) => `
+                <tr>
+                  <td style="color:${i < 3 ? "#4ADE80" : "#9CA3AF"}; font-weight:800;">${i + 1}</td>
+                  <td style="color:#FFFFFF; font-weight:700;">${s.name}</td>
+                  <td style="color:#9CA3AF; font-size:11px;">${s.team}</td>
+                  <td>${s.apps || "-"}</td>
+                  <td style="color:#4ADE80; font-weight:900;">${s.goals}</td>
+                  <td style="color:#60A5FA; font-weight:700;">${s.assists}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+          ${byAssists.length ? `
+            <div style="font-weight:800; color:#FFFFFF; font-size:12.5px; margin-bottom:6px;">🎯 Asist Liderleri</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+              ${byAssists.slice(0, 6).map((a, i) => `
+                <div style="background:#0C0E12; border:1px solid #232833; border-radius:8px; padding:6px 8px; font-size:11.5px; display:flex; justify-content:space-between;">
+                  <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><strong style="color:#FFFFFF;">${i + 1}. ${a.name}</strong></span>
+                  <strong style="color:#60A5FA;">${a.assists}A</strong>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+        `;
+      } else {
+        const byPpg = [...rows].map(r => ({
+          ...r,
+          ppg: (r.points || 0) / Math.max(1, r.played || 1),
+          winPct: Math.round(((r.won || 0) / Math.max(1, r.played || 1)) * 100),
+        })).sort((a, b) => b.ppg - a.ppg);
+
+        statsEl.innerHTML = tabBar + `
+          <div style="font-weight:800; color:#FFFFFF; font-size:12.5px; margin-bottom:6px;">🔥 Maç Başı Puan & Galibiyet Yüzdesi</div>
+          <table class="md-career-tbl">
+            <thead><tr><th>Takım</th><th>O</th><th>G%</th><th>P/Maç</th><th>P</th></tr></thead>
+            <tbody>
+              ${byPpg.slice(0, 8).map(r => `
+                <tr>
+                  <td style="color:#FFFFFF; font-weight:700;">${r.team}</td>
+                  <td>${r.played}</td>
+                  <td style="color:#4ADE80; font-weight:800;">%${r.winPct}</td>
+                  <td style="color:#FCD34D; font-weight:800;">${r.ppg.toFixed(2)}</td>
+                  <td style="color:#60A5FA; font-weight:900;">${r.points}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        `;
       }
+    }
+
+    function renderLeagueFixturesBody(league) {
+      const fixEl = document.getElementById("leagueWeeklyFixtures");
+      if (!fixEl) return;
+      const lgAll = allBulletinMatches
+        .filter(m => m.league === league)
+        .sort((a, b) => (a.matchTime || "").localeCompare(b.matchTime || ""));
+
+      const liveCnt = lgAll.filter(m => m.status === "LIVE").length;
+      const ftCnt = lgAll.filter(m => m.status === "FT").length;
+      const preCnt = lgAll.filter(m => m.status !== "LIVE" && m.status !== "FT").length;
+
+      const fltBar = `
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
+          <button type="button" class="day-tab ${activeLeagueFixtureFilter === "ALL" ? "active" : ""}" onclick="setLeagueFixtureFilter('ALL')" style="padding:4px 10px; font-size:11px;">Tümü (${lgAll.length})</button>
+          <button type="button" class="day-tab ${activeLeagueFixtureFilter === "LIVE" ? "active" : ""}" onclick="setLeagueFixtureFilter('LIVE')" style="padding:4px 10px; font-size:11px;">🔴 Canlı (${liveCnt})</button>
+          <button type="button" class="day-tab ${activeLeagueFixtureFilter === "FT" ? "active" : ""}" onclick="setLeagueFixtureFilter('FT')" style="padding:4px 10px; font-size:11px;">✅ Biten (${ftCnt})</button>
+          <button type="button" class="day-tab ${activeLeagueFixtureFilter === "PRE" ? "active" : ""}" onclick="setLeagueFixtureFilter('PRE')" style="padding:4px 10px; font-size:11px;">🕒 Yaklaşan (${preCnt})</button>
+        </div>
+      `;
+
+      const filtered = lgAll.filter(m => {
+        if (activeLeagueFixtureFilter === "LIVE") return m.status === "LIVE";
+        if (activeLeagueFixtureFilter === "FT") return m.status === "FT";
+        if (activeLeagueFixtureFilter === "PRE") return m.status !== "LIVE" && m.status !== "FT";
+        return true;
+      });
+
+      if (!filtered.length) {
+        fixEl.innerHTML = fltBar + `<div style="color:#9CA3AF; font-size:12.5px; padding:10px 0;">Bu filtrede ${league} maçı bulunmuyor.</div>`;
+        return;
+      }
+
+      fixEl.innerHTML = fltBar + filtered.map(m => {
+        const isLive = m.status === "LIVE";
+        const isFt = m.status === "FT";
+        const sc = (isLive || isFt) && m.homeScore != null ? `${m.homeScore} - ${m.awayScore}` : (m.matchTime || "").split(" ").pop();
+        const safeId = (m.id || "").replace(/'/g, "");
+        const ai = computeWebAiTopPick(m);
+        return `
+          <div onclick="openMatchDetailModal('${safeId}')" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border-radius:9px; background:#0C0E12; border:1px solid #232833; margin-bottom:6px; cursor:pointer; font-size:12px;">
+            <span style="color:#9CA3AF; font-size:11px; min-width:44px;">${(m.matchTime || "").slice(0, 5)}</span>
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:700; color:#FFFFFF; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${m.homeTeam.name} - ${m.awayTeam.name}</div>
+              <div style="font-size:10.5px; color:#9CA3AF;">${ai.xgText} · <span style="color:${ai.top.fg};">✦ ${ai.top.label}</span></div>
+            </div>
+            <span style="font-weight:900; padding:3px 8px; border-radius:6px; background:${isLive ? "rgba(34,197,94,0.2)" : "#15181F"}; color:${isLive ? "#4ADE80" : (isFt ? "#93C5FD" : "#E5E7EB")};">${isLive ? "🔴 " + sc : sc}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function renderLeagueStatsAndFixtures(league, rows) {
+      const fixTitle = document.getElementById("leagueFixtureTitle");
+      if (fixTitle) fixTitle.textContent = `📅 ${league} • Haftanın Fikstürü & Sonuçları`;
+      _lastLeagueStatsCtx = { league, rows: rows || [], scorers: [], loadedFor: "" };
+      activeLeagueFixtureFilter = "ALL";
+      renderLeagueStatsBody();
+      renderLeagueFixturesBody(league);
+
+      if (!rows || !rows.length) return;
+      try {
+        const topTeams = rows.slice(0, 6);
+        const rosters = await Promise.all(topTeams.map(r => fetchTeamRosterCached(r.team, league)));
+        if (_lastLeagueStatsCtx.league !== league) return;
+        const scorers = [];
+        rosters.forEach((rost, idx) => {
+          (rost || []).forEach(p => {
+            if ((p.goals || 0) > 0 || (p.assists || 0) > 0) {
+              scorers.push({
+                name: p.name,
+                team: topTeams[idx].team,
+                goals: p.goals || 0,
+                assists: p.assists || 0,
+                apps: p.appearances || 0,
+              });
+            }
+          });
+        });
+        scorers.sort((a, b) => (b.goals - a.goals) || (b.assists - a.assists));
+        _lastLeagueStatsCtx.scorers = scorers;
+        _lastLeagueStatsCtx.loadedFor = league;
+        if (activeLeagueStatsSubtab === "players") renderLeagueStatsBody();
+      } catch (_) {}
     }
 
     // ====== MAÇ DETAY MODALI (TAKTİKA AI + SİMÜLASYON + RESMİ/MUHTEMEL KADRO + SAKATLAR + OYUNCU KARİYERİ) ======
@@ -3734,11 +4114,15 @@
           return (a.matchTime || "").localeCompare(b.matchTime || "");
         });
 
+        const safeLg = lg.replace(/'/g, "\\'");
         return `
           <div class="bulten-league-group">
-            <div class="bulten-league-head">
+            <div class="bulten-league-head" onclick="openLeagueHub('${safeLg}')" title="${lg} puan durumu, istatistikler ve fikstürü aç">
               <span>🏆 ${lg}</span>
-              <span style="font-size:11px; color:#9CA3AF;">${rows.length} maç</span>
+              <span style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:11px; color:#9CA3AF;">${rows.length} maç</span>
+                <span class="bulten-league-go">📊 Lig Detayı →</span>
+              </span>
             </div>
             ${rows.map(m => {
               const isLive = m.status === "LIVE";
@@ -3793,17 +4177,21 @@
         const all = data.matches || [];
         if (!all.length) return;
 
-        // Canlı gol değişimlerini yakala (0->1 yanıp sönme animasyonu için!)
+        // Canlı gol değişimlerini yakala (0->1 yanıp sönme animasyonu & opsiyonel ses için!)
         const nowMs = Date.now();
+        const userCfg = getUserSettings();
+        let anyNewGoal = false;
         all.forEach(m => {
           if (m.status === "LIVE" && m.homeScore != null && m.awayScore != null) {
             const curKey = `${m.homeScore}-${m.awayScore}`;
             if (prevScoresMap[m.id] && prevScoresMap[m.id] !== curKey) {
-              goalFlashUntilMap[m.id] = nowMs + 14000;
+              if (userCfg.goalAnim !== false) goalFlashUntilMap[m.id] = nowMs + 14000;
+              anyNewGoal = true;
             }
             prevScoresMap[m.id] = curKey;
           }
         });
+        if (anyNewGoal && userCfg.goalSound) playGoalChime();
 
         allBulletinMatches = all;
         renderArenaProfile();
@@ -3856,10 +4244,18 @@
         }
       } catch (_) {}
     }
+    let liveRefreshTimer = null;
+    function restartLiveRefreshTimer() {
+      if (liveRefreshTimer) clearInterval(liveRefreshTimer);
+      const sec = getUserSettings().refreshSec;
+      if (sec && sec > 0) {
+        liveRefreshTimer = setInterval(() => loadLivePreview(true), sec * 1000);
+      }
+    }
+    activeStandingsLeague = getUserSettings().favLeague || "Süper Lig";
     loadLivePreview(false);
     loadSimRostersAndRun();
-    // Her 45 saniyede canlı skorları otomatik yenile
-    setInterval(() => loadLivePreview(true), 45000);
+    restartLiveRefreshTimer();
 
     // ====== 2. GÜNCEL KADRO KURMA (İLK 11 OLUŞTURUCU) ======
     const FORMATIONS = {
