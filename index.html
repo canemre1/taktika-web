@@ -468,6 +468,22 @@
     .md-stat-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
     .md-st-bar { height: 6px; border-radius: 99px; background: #1E2534; overflow: hidden; }
     .md-table-row.highlight { background: rgba(59,130,246,0.18); font-weight: 800; }
+
+    /* SEKMELİ TEMİZ SAYFA GÖRÜNÜMÜ */
+    .nav-links a.nav-active { color: #60A5FA; font-weight: 800; }
+    .view-bar {
+      display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 4px;
+      border-bottom: 1px solid #232833; margin-bottom: 8px;
+    }
+    .view-pill {
+      white-space: nowrap; background: #15181F; border: 1px solid #232833;
+      color: #9CA3AF; padding: 8px 15px; border-radius: 11px; font-size: 13px;
+      font-weight: 800; cursor: pointer; transition: 0.15s;
+    }
+    .view-pill:hover { border-color: #3B82F6; color: #FFFFFF; }
+    .view-pill.active { background: #2563EB; border-color: #3B82F6; color: #FFFFFF; }
+    .view-pane { display: none; }
+    .view-pane.active { display: block; }
   </style>
 </head>
 <body>
@@ -478,15 +494,25 @@
         <span>Taktika</span>
       </a>
       <nav class="nav-links">
-        <a href="#bulten">Canlı Bülten</a>
-        <a href="#simulator">Simülatör</a>
-        <a href="#kadro">Kadro Kur</a>
-        <a href="#kuponlar">Analizler</a>
+        <a href="#bulten" data-view-link="bulten" class="nav-active" onclick="switchWebView('bulten'); return false;">Canlı Bülten</a>
+        <a href="#simulator" data-view-link="simulator" onclick="switchWebView('simulator'); return false;">Simülatör</a>
+        <a href="#kadro" data-view-link="kadro" onclick="switchWebView('kadro'); return false;">Kadro Kur</a>
+        <a href="#analizler" data-view-link="analizler" onclick="switchWebView('analizler'); return false;">AI Analizleri</a>
         <a href="about.html">Hakkımızda</a>
         <a href="contact.html">İletişim</a>
         <a class="nav-x" href="https://x.com/taktikaapp" target="_blank">𝕏 @taktikaapp</a>
       </nav>
     </header>
+
+    <!-- MOBİL & MASAÜSTÜ HIZLI KATEGORİ SEKMELERİ -->
+    <div class="view-bar" id="webViewBar">
+      <button type="button" class="view-pill active" data-view="bulten" onclick="switchWebView('bulten')">⚽ Canlı Bülten</button>
+      <button type="button" class="view-pill" data-view="simulator" onclick="switchWebView('simulator')">⚡ Maç Simülatörü</button>
+      <button type="button" class="view-pill" data-view="kadro" onclick="switchWebView('kadro')">🏟️ Kadro Kur (İlk 11)</button>
+      <button type="button" class="view-pill" data-view="analizler" onclick="switchWebView('analizler')">🎯 Günün AI Analizleri</button>
+    </div>
+
+    <div class="view-pane active" data-pane="bulten">
 
     <section class="hero">
       <div>
@@ -510,9 +536,9 @@
         </div>
 
         <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <a class="btn btn-primary" href="#bulten">⚽ Canlı Bülten &amp; AI</a>
-          <a class="btn btn-secondary" href="#simulator">⚡ Maç Simüle Et</a>
-          <a class="btn btn-secondary" href="#kadro">🏟️ Güncel Kadro Kur</a>
+          <a class="btn btn-primary" href="#bulten" onclick="document.getElementById('bulten')?.scrollIntoView({behavior:'smooth'}); return false;">⚽ Canlı Bülten</a>
+          <a class="btn btn-secondary" href="#simulator" onclick="switchWebView('simulator'); return false;">⚡ Maç Simüle Et</a>
+          <a class="btn btn-secondary" href="#kadro" onclick="switchWebView('kadro'); return false;">🏟️ Güncel Kadro Kur</a>
         </div>
       </div>
 
@@ -579,8 +605,10 @@
         </div>
       </div>
     </section>
+    </div><!-- /view-pane bulten -->
 
     <!-- 1. CANLI MAÇ SİMÜLATÖRÜ -->
+    <div class="view-pane" data-pane="simulator">
     <section id="simulator" class="block">
       <h2 class="section-title">⚡ Taktika AI Maç Simülatörü</h2>
       <p class="section-sub">Günün gerçek fikstüründen istediğin maçı seç, Dixon-Coles xG motoruyla 90 dakikayı anında simüle et.</p>
@@ -650,8 +678,10 @@
         </div>
       </div>
     </section>
+    </div><!-- /view-pane simulator -->
 
     <!-- 2. GÜNCEL KADRO KURMA (İLK 11 OLUŞTURUCU) -->
+    <div class="view-pane" data-pane="kadro">
     <section id="kadro" class="block">
       <h2 class="section-title">🏟️ Güncel Kadro Kur (İlk 11 Oluştur)</h2>
       <p class="section-sub">Süper Lig ve 5 Büyük Lig'in anlık güncel kadrolarıyla kendi İlk 11'ini kur, PNG indir ve X'te paylaş!</p>
@@ -713,80 +743,15 @@
         </div>
       </div>
     </section>
+    </div><!-- /view-pane kadro -->
 
-    <!-- GÜNÜN 3 TAKTİKA AI KOMBİNİ (5 BÜYÜK LİG & SÜPER LİG) -->
+    <!-- GÜNÜN OTOMATİK 3 TAKTİKA AI KOMBİNİ (CANLI VERİDEN HER GÜN GÜNCELLENİR) -->
+    <div class="view-pane" data-pane="analizler">
     <section id="kuponlar" class="block">
       <h2 class="section-title">🎯 Günün Taktika AI Kombinleri</h2>
-      <p class="section-sub">05 Aralık Cumartesi • 5 Büyük Lig ve Süper Lig verileriyle hazırlanan nokta atışı 3 analiz kombini.</p>
-      <div class="pricing">
-        <!-- KOMBİN 1 -->
-        <div class="price-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <h3 style="font-size:15.5px; color:#fff;">Kombin #1 · Ana Analiz</h3>
-            <span style="font-size:10.5px; font-weight:800; color:#60A5FA; background:rgba(59,130,246,0.16); padding:3px 8px; border-radius:6px;">DENGELİ</span>
-          </div>
-          <div class="match-item">
-            <div class="match-league"><span>La Liga · 23:00</span><span style="color:#4ADE80;">MS 1 &amp; 2.5 Üst</span></div>
-            <div style="font-size:13px; font-weight:700;">Barcelona - Celta Vigo</div>
-            <div style="font-size:11px; color:#9CA3AF; margin-top:2px;">Hücum Gücü: 2.15 vs 0.62 • Net ev üstünlüğü</div>
-          </div>
-          <div class="match-item">
-            <div class="match-league"><span>Premier Lig · 15:30</span><span style="color:#60A5FA;">KG Var</span></div>
-            <div style="font-size:13px; font-weight:700;">Chelsea - Liverpool</div>
-            <div style="font-size:11px; color:#9CA3AF; margin-top:2px;">İki yüksek tempolu hücum hattı (1.34 vs 1.17)</div>
-          </div>
-          <div class="match-item">
-            <div class="match-league"><span>Serie A · 22:45</span><span style="color:#4ADE80;">MS 1</span></div>
-            <div style="font-size:13px; font-weight:700;">Napoli - Lecce</div>
-            <div style="font-size:11px; color:#9CA3AF; margin-top:2px;">Ev sahibi savunma ve form avantajı</div>
-          </div>
-        </div>
-
-        <!-- KOMBİN 2 -->
-        <div class="price-card featured">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <h3 style="font-size:15.5px; color:#fff;">Kombin #2 · Yüksek Tempo</h3>
-            <span style="font-size:10.5px; font-weight:800; color:#4ADE80; background:rgba(34,197,94,0.18); padding:3px 8px; border-radius:6px;">GOL &amp; KORNER</span>
-          </div>
-          <div class="match-item">
-            <div class="match-league"><span>Bundesliga · 17:30</span><span style="color:#C084FC;">3.5 Üst Gol</span></div>
-            <div style="font-size:13px; font-weight:700;">RB Leipzig - Mainz</div>
-            <div style="font-size:11px; color:#9CA3AF; margin-top:2px;">Günün en yüksek hücum eşleşmesi (2.15 vs 1.38)</div>
-          </div>
-          <div class="match-item">
-            <div class="match-league"><span>Serie A · 20:00</span><span style="color:#60A5FA;">2.5 Üst Gol</span></div>
-            <div style="font-size:13px; font-weight:700;">Frosinone - Inter</div>
-            <div style="font-size:11px; color:#9CA3AF; margin-top:2px;">Inter hücum gücü 2.01 · Açık oyun beklentisi</div>
-          </div>
-          <div class="match-item">
-            <div class="match-league"><span>Premier Lig · 23:00</span><span style="color:#60A5FA;">9.5 Üst Korner</span></div>
-            <div style="font-size:13px; font-weight:700;">Brentford - Man. City</div>
-            <div style="font-size:11px; color:#9CA3AF; margin-top:2px;">Kanat baskısı yüksek iki takım (1.39 vs 1.45)</div>
-          </div>
-        </div>
-
-        <!-- KOMBİN 3 -->
-        <div class="price-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-            <h3 style="font-size:15.5px; color:#fff;">Kombin #3 · Değer &amp; Denge</h3>
-            <span style="font-size:10.5px; font-weight:800; color:#FBBF24; background:rgba(245,158,11,0.18); padding:3px 8px; border-radius:6px;">TAKTİKA ÖZEL</span>
-          </div>
-          <div class="match-item">
-            <div class="match-league"><span>Bundesliga · 17:30</span><span style="color:#FBBF24;">2.5 Alt Gol</span></div>
-            <div style="font-size:13px; font-weight:700;">Union Berlin - Hamburg</div>
-            <div style="font-size:11px; color:#9CA3AF; margin-top:2px;">Düşük hücum endeksi (0.59 vs 0.66) · Kontrollü maç</div>
-          </div>
-          <div class="match-item">
-            <div class="match-league"><span>La Liga · 20:30</span><span style="color:#FBBF24;">MS X (Beraberlik)</span></div>
-            <div style="font-size:13px; font-weight:700;">Villarreal - Real Sociedad</div>
-            <div style="font-size:11px; color:#9CA3AF; margin-top:2px;">Birbirine en denk güç dengesi (1.09 vs 1.21)</div>
-          </div>
-          <div class="match-item">
-            <div class="match-league"><span>Bundesliga · 17:30</span><span style="color:#4ADE80;">MS 1</span></div>
-            <div style="font-size:13px; font-weight:700;">Leverkusen - M'gladbach</div>
-            <div style="font-size:11px; color:#9CA3AF; margin-top:2px;">Leverkusen evinde net favori (1.71 vs 0.99)</div>
-          </div>
-        </div>
+      <p id="dailyCombosSub" class="section-sub">Bugünün canlı fikstüründen otomatik hazırlanan 3 analiz kombini.</p>
+      <div id="dailyCombosGrid" class="pricing">
+        <div class="price-card" style="grid-column:1 / -1; text-align:center; color:#9CA3AF;">⏳ Günün canlı maçlarından AI kombinleri hazırlanıyor...</div>
       </div>
       <!-- DAHA FAZLA KUPON -> UYGULAMA & PLUS YÖNLENDİRME BANDI -->
       <div style="margin-top:20px; padding:22px; border-radius:16px; background:linear-gradient(135deg, #131D31 0%, #15181F 100%); border:1px solid rgba(59,130,246,0.45); display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
@@ -899,6 +864,7 @@
         </details>
       </div>
     </section>
+    </div><!-- /view-pane analizler -->
 
     <footer>
       <div class="links" style="flex-wrap:wrap;">
@@ -942,6 +908,7 @@
       </div>
       <div class="md-tabs" id="mdTabs">
         <button type="button" class="md-tab active" data-tab="ai">✦ Taktika AI</button>
+        <button type="button" class="md-tab" data-tab="sim">⚡ Simüle Et</button>
         <button type="button" class="md-tab" data-tab="lineup">🏟️ Kadro &amp; Eksikler</button>
         <button type="button" class="md-tab" data-tab="stats">📊 İstatistik &amp; Olaylar</button>
         <button type="button" class="md-tab" data-tab="table">🏆 Puan Durumu</button>
@@ -1406,7 +1373,122 @@
       });
     }
 
-    // ====== MAÇ DETAY MODALI (TAKTİKA AI + RESMİ/MUHTEMEL KADRO + SAKATLAR + OYUNCU KARİYERİ) ======
+    // ====== SEKMELİ GÖRÜNÜM YÖNETİCİSİ & OTOMATİK GÜNLÜK AI KOMBİNLERİ ======
+    function switchWebView(viewName) {
+      const normalized = (viewName === "kuponlar" || viewName === "planlar" || viewName === "ozellikler") ? "analizler" : viewName;
+      const valid = ["bulten", "simulator", "kadro", "analizler"].includes(normalized) ? normalized : "bulten";
+      document.querySelectorAll(".view-pane").forEach(p => {
+        p.classList.toggle("active", p.dataset.pane === valid);
+      });
+      document.querySelectorAll(".view-pill").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === valid);
+      });
+      document.querySelectorAll("[data-view-link]").forEach(a => {
+        a.classList.toggle("nav-active", a.dataset.viewLink === valid);
+      });
+      if (history.replaceState) history.replaceState(null, "", `#${valid}`);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    (function initViewFromHash() {
+      const h = (window.location.hash || "").replace("#", "").trim();
+      if (h) switchWebView(h);
+    })();
+
+    function renderDynamicDailyCombos(allMatches) {
+      const grid = document.getElementById("dailyCombosGrid");
+      const sub = document.getElementById("dailyCombosSub");
+      if (!grid) return;
+
+      const trDate = new Date(Date.now() + (new Date().getTimezoneOffset() * 60000) + (3 * 3600000));
+      const months = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+      const days = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+      const dateLabel = `${String(trDate.getDate()).padStart(2, "0")} ${months[trDate.getMonth()]} ${days[trDate.getDay()]}`;
+      if (sub) sub.textContent = `${dateLabel} • Canlı fikstürden her gün otomatik yenilenen 3 analiz kombini.`;
+
+      const todayPrefix = getTrDatePrefix(0);
+      const tomorrowPrefix = getTrDatePrefix(1);
+      const majors = ["Süper Lig", "Premier Lig", "La Liga", "Serie A", "Bundesliga", "Ligue 1", "Şampiyonlar Ligi", "Avrupa Ligi", "Konferans Ligi", "TFF 1. Lig"];
+
+      let pool = allMatches.filter(m => m.status === "PRE" && (m.matchTime || "").startsWith(todayPrefix));
+      if (pool.length < 6) {
+        pool = allMatches.filter(m => m.status === "PRE" && ((m.matchTime || "").startsWith(todayPrefix) || (m.matchTime || "").startsWith(tomorrowPrefix)));
+      }
+      if (pool.length < 3) pool = allMatches.slice(0, 12);
+
+      const enriched = pool.map(m => {
+        const ai = computeWebAiTopPick(m);
+        const totalXg = ai.homeXg + ai.awayXg;
+        const xgDiff = Math.abs(ai.homeXg - ai.awayXg);
+        const isMajor = majors.includes(m.league) ? 1 : 0;
+        return { m, ai, totalXg, xgDiff, isMajor };
+      });
+
+      const pickUnique = (sortedList, count, usedSet) => {
+        const out = [];
+        for (const item of sortedList) {
+          if (out.length >= count) break;
+          if (usedSet.has(item.m.id)) continue;
+          usedSet.add(item.m.id);
+          out.push(item);
+        }
+        return out;
+      };
+
+      const used = new Set();
+      // Kombin 1: En güçlü net favori & dengeli ana analiz
+      const k1 = pickUnique(
+        [...enriched].sort((a, b) => (b.isMajor - a.isMajor) || (b.ai.top.prob - a.ai.top.prob)),
+        3,
+        used
+      );
+      // Kombin 2: En yüksek gol/tempo beklentili maçlar
+      const k2 = pickUnique(
+        [...enriched].sort((a, b) => (b.isMajor - a.isMajor) || (b.totalXg - a.totalXg)),
+        3,
+        used
+      );
+      // Kombin 3: Kontrollü / düşük xG & özel değer maçları
+      const k3 = pickUnique(
+        [...enriched].sort((a, b) => (b.isMajor - a.isMajor) || (a.totalXg - b.totalXg)),
+        3,
+        used
+      );
+
+      const renderComboCard = (title, badge, badgeStyle, featured, items, pickOverrideFn) => `
+        <div class="price-card ${featured ? "featured" : ""}">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="font-size:15.5px; color:#fff;">${title}</h3>
+            <span style="font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:6px; ${badgeStyle}">${badge}</span>
+          </div>
+          ${items.map(({ m, ai, totalXg }) => {
+            const pick = pickOverrideFn ? pickOverrideFn(m, ai, totalXg) : { text: ai.top.label, color: ai.top.fg };
+            const timeOnly = (m.matchTime || "").split(" ").pop() || "";
+            const safeId = (m.id || "").replace(/'/g, "");
+            return `
+              <div class="match-item" style="cursor:pointer;" onclick="openMatchDetailModal('${safeId}')">
+                <div class="match-league"><span>${m.league} · ${timeOnly}</span><span style="color:${pick.color};">${pick.text}</span></div>
+                <div style="font-size:13px; font-weight:700;">${m.homeTeam.name} - ${m.awayTeam.name}</div>
+                <div style="font-size:11px; color:#9CA3AF; margin-top:2px;">xG: ${ai.homeXg.toFixed(2)} - ${ai.awayXg.toFixed(2)} • Toplam ${totalXg.toFixed(2)}</div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      grid.innerHTML =
+        renderComboCard("Kombin #1 · Ana Analiz", "DENGELİ", "color:#60A5FA; background:rgba(59,130,246,0.16);", false, k1, null) +
+        renderComboCard("Kombin #2 · Yüksek Tempo", "GOL & TEMPO", "color:#4ADE80; background:rgba(34,197,94,0.18);", true, k2, (m, ai, tXg) => ({
+          text: tXg >= 2.85 ? "2.5 Üst Gol" : (tXg >= 2.3 ? "1.5 Üst & KG" : ai.top.label),
+          color: "#C084FC",
+        })) +
+        renderComboCard("Kombin #3 · Değer & Denge", "TAKTİKA ÖZEL", "color:#FBBF24; background:rgba(245,158,11,0.18);", false, k3, (m, ai, tXg) => ({
+          text: tXg <= 2.25 ? "2.5 Alt Gol" : ai.top.label,
+          color: "#FBBF24",
+        }));
+    }
+
+    // ====== MAÇ DETAY MODALI (TAKTİKA AI + SİMÜLASYON + RESMİ/MUHTEMEL KADRO + SAKATLAR + OYUNCU KARİYERİ) ======
     let activeModalMatch = null;
     let activeModalTab = "ai";
     const modalLineupCache = {};
@@ -1431,12 +1513,12 @@
       });
     });
 
-    function openMatchDetailModal(matchId) {
+    function openMatchDetailModal(matchId, initialTab = "ai") {
       const m = allBulletinMatches.find(x => x.id === matchId);
       if (!m) return;
       activeModalMatch = m;
-      activeModalTab = "ai";
-      document.querySelectorAll("#mdTabs .md-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === "ai"));
+      activeModalTab = initialTab;
+      document.querySelectorAll("#mdTabs .md-tab").forEach(b => b.classList.toggle("active", b.dataset.tab === initialTab));
 
       const isLive = m.status === "LIVE";
       const isFt = m.status === "FT";
@@ -1539,7 +1621,7 @@
               <div style="font-size:14px; font-weight:900; color:#FFFFFF;">✦ İstatistiksel Eşik &amp; Güven Analizi</div>
               <div style="font-size:11.5px; color:#9CA3AF;">${m.injuryNote || "Taktika AI Dixon-Coles xG Motoru"}</div>
             </div>
-            <button type="button" class="btn btn-primary" style="padding:7px 13px; font-size:12px;" onclick="closeMatchDetailModal(); openMatchInSimulator('${safeId}')">⚡ 90 Dakikayı Simüle Et</button>
+            <button type="button" class="btn btn-primary" style="padding:7px 13px; font-size:12px;" onclick="activeModalTab='sim'; document.querySelectorAll('#mdTabs .md-tab').forEach(b=>b.classList.toggle('active', b.dataset.tab==='sim')); renderModalTab();">⚡ 90 Dakikayı Simüle Et</button>
           </div>
           ${ai.allPicks.map(p => {
             const pct = Math.round(p.prob * 100);
@@ -1556,6 +1638,70 @@
           <div style="margin-top:12px; padding:12px; border-radius:12px; background:#0D1119; border:1px solid #232A3A; font-size:12px; color:#9CA3AF;">
             <div><strong style="color:#E5E7EB;">Dinlenme / Tempo:</strong> ${m.restNote || "Fikstür yoğunluğu normal"}</div>
             <div style="margin-top:4px;"><strong style="color:#E5E7EB;">Hakem:</strong> ${m.refereeName || "Henüz açıklanmadı"}</div>
+          </div>
+        `;
+        return;
+      }
+
+      if (activeModalTab === "sim") {
+        body.innerHTML = `<div style="text-align:center; padding:30px; color:#9CA3AF;">⚡ 90 dakikalık gerçek kadro simülasyonu hazırlanıyor...</div>`;
+        const [hR, aR] = await Promise.all([
+          fetchTeamRosterCached(m.homeTeam.name, m.league),
+          fetchTeamRosterCached(m.awayTeam.name, m.league),
+        ]);
+        if (activeModalMatch?.id !== m.id || activeModalTab !== "sim") return;
+
+        const hAtk = m.homeTeam?.attackStrength || 1.15;
+        const hDef = m.homeTeam?.defenseWeakness || 1.02;
+        const aAtk = m.awayTeam?.attackStrength || 1.05;
+        const aDef = m.awayTeam?.defenseWeakness || 1.05;
+        const homeXg = Math.max(0.32, Math.min(3.4, 1.34 * hAtk * aDef * 1.07));
+        const awayXg = Math.max(0.25, Math.min(3.1, 1.34 * aAtk * hDef));
+        const hg = samplePoisson(homeXg);
+        const ag = samplePoisson(awayXg);
+        const emptySet = new Set();
+        const usedCards = new Set();
+        const events = [];
+
+        for (let i = 0; i < hg; i++) {
+          events.push({ type: "goal", min: Math.floor(Math.random() * 88) + 2, icon: "⚽", player: pickSimScorer(hR, emptySet, m.homeTeam.name), short: m.homeTeam.shortName || m.homeTeam.name.slice(0, 3).toUpperCase(), cls: "home" });
+        }
+        for (let i = 0; i < ag; i++) {
+          events.push({ type: "goal", min: Math.floor(Math.random() * 88) + 2, icon: "⚽", player: pickSimScorer(aR, emptySet, m.awayTeam.name), short: m.awayTeam.shortName || m.awayTeam.name.slice(0, 3).toUpperCase(), cls: "away" });
+        }
+        const totalYel = Math.max(1, Math.min(6, Math.round(2.8 + Math.random() * 2.5)));
+        for (let i = 0; i < totalYel; i++) {
+          const isH = Math.random() < 0.5;
+          events.push({ type: "yellow", min: Math.floor(Math.random() * 85) + 5, icon: "🟨", player: pickCardPlayer(isH ? hR : aR, emptySet, usedCards, isH ? m.homeTeam.name : m.awayTeam.name), short: (isH ? m.homeTeam.shortName : m.awayTeam.shortName) || "", cls: "yellow" });
+        }
+        if (Math.random() < 0.22) {
+          const isH = Math.random() < 0.5;
+          events.push({ type: "red", min: Math.floor(Math.random() * 55) + 35, icon: "🟥", player: pickCardPlayer(isH ? hR : aR, emptySet, usedCards, isH ? m.homeTeam.name : m.awayTeam.name), short: (isH ? m.homeTeam.shortName : m.awayTeam.shortName) || "", cls: "red" });
+        }
+        events.sort((a, b) => a.min - b.min);
+        const simCorners = Math.max(6, Math.min(15, Math.round(7 + (homeXg + awayXg) * 1.2 + (Math.random() * 3 - 1.5))));
+        const shareTxt = `⚡ Taktika AI Maç Simülasyonu\\n🏆 ${m.league}\\n🏟️ ${m.homeTeam.name} ${hg} - ${ag} ${m.awayTeam.name}\\n📊 xG: ${homeXg.toFixed(2)} - ${awayXg.toFixed(2)} | Korner: ${simCorners}\\n🔗 https://taktikaai.com (@taktikaapp)`;
+
+        body.innerHTML = `
+          <div class="sim-board">
+            <div style="font-size:11.5px; font-weight:800; color:#60A5FA;">⚡ Dixon-Coles 90' Canlı Simülasyon</div>
+            <div class="sim-score-row">
+              <div class="sim-team">${m.homeTeam.name}</div>
+              <div class="sim-score">${hg} - ${ag}</div>
+              <div class="sim-team">${m.awayTeam.name}</div>
+            </div>
+            <div class="sim-goals">
+              ${events.length ? events.map(e => `<span class="sim-goal-chip ${e.cls}">${e.icon} ${e.min}' ${e.player} (${e.short})</span>`).join("") : `<span class="sim-goal-chip">0-0 Dengeli &amp; Kontrollü Senaryo</span>`}
+            </div>
+            <div class="sim-metrics">
+              <div class="sim-metric"><small>Model xG</small><strong>${homeXg.toFixed(2)} - ${awayXg.toFixed(2)}</strong></div>
+              <div class="sim-metric"><small>Korner</small><strong>${simCorners} Korner</strong></div>
+              <div class="sim-metric"><small>Kartlar</small><strong>${events.filter(e => e.type !== "goal").length} Kart</strong></div>
+            </div>
+            <div style="display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="renderModalTab()">⚡ Tekrar Simüle Et</button>
+              <button type="button" class="btn btn-secondary" onclick="navigator.clipboard?.writeText('${shareTxt}'); this.textContent='✓ Kopyalandı!';">📋 Sonucu Paylaş</button>
+            </div>
           </div>
         `;
         return;
@@ -1873,7 +2019,7 @@
                     <span class="ai-pick-pill" style="background:${ai.top.bg}; border-color:${ai.top.bd}; color:${ai.top.fg};">
                       ✦ ${ai.top.label}
                     </span>
-                    <button type="button" class="mini-sim-btn" onclick="event.stopPropagation(); openMatchInSimulator('${safeId}')">⚡ Simüle</button>
+                    <button type="button" class="mini-sim-btn" onclick="event.stopPropagation(); openMatchDetailModal('${safeId}', 'sim')">⚡ Simüle</button>
                   </div>
                 </div>
               `;
@@ -1903,6 +2049,7 @@
 
         allBulletinMatches = all;
         renderBulletin();
+        renderDynamicDailyCombos(all);
 
         const list = all.slice(0, 3);
         // Telefon önizlemesini güncelle
