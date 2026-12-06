@@ -700,7 +700,7 @@
           <div class="sim-missing-box">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <div style="font-size:12px; font-weight:800; color:#FFFFFF;">
-                🚑 Sakat / Cezalı Eksik Oyuncular <span style="color:#9CA3AF; font-weight:600;">(İşaretlediğin oyuncu gol atamaz &amp; takımın xG'si düşer)</span>
+                🚑 Sakat / Cezalı Eksikler <span style="color:#9CA3AF; font-weight:600;">(Otomatik çekilir · İstersen sen de oyuncu ekleyip çıkarabilirsin)</span>
               </div>
               <span id="simMissingSummary" style="font-size:11px; font-weight:800; color:#F87171;"></span>
             </div>
@@ -1018,23 +1018,31 @@
     }
 
     function pickSimScorer(roster, outSet, teamName) {
-      const available = roster.filter(p => !outSet.has(p.name) && (p.position || "").toLowerCase() !== "kaleci");
+      const notOut = roster.filter(p => !outSet.has(p.name) && (p.position || "").toLowerCase() !== "kaleci");
+      // Sezon verisi varsa sadece düzenli oynayan (en az 4 maç) oyuncuları seç — kadro dışı isimler gol atmasın!
+      const hasStats = notOut.some(p => (p.appearances || 0) > 0);
+      const regulars = hasStats ? notOut.filter(p => (p.appearances || 0) >= 4) : notOut;
+      const available = regulars.length >= 4 ? regulars : notOut;
       if (!available.length) return `${teamName} Golü`;
-      // Forvetlere 4x, Orta Sahaya 2x, Defansa 1x gol ağırlığı
+
       const weighted = [];
       available.forEach(p => {
         const pos = (p.position || "").toLowerCase();
-        const w = pos.includes("forvet") ? 4 : (pos.includes("orta") ? 2 : 1);
+        const baseW = pos.includes("forvet") ? 4 : (pos.includes("orta") ? 2 : 1);
+        const goalBonus = (p.goals || 0) * 5 + (p.assists || 0) * 2;
+        const w = Math.max(1, Math.min(45, baseW + goalBonus));
         for (let i = 0; i < w; i++) weighted.push(p.name);
       });
-      const chosen = weighted[Math.floor(Math.random() * weighted.length)] || available[0].name;
-      return chosen;
+      return weighted[Math.floor(Math.random() * weighted.length)] || available[0].name;
     }
 
     function pickCardPlayer(roster, outSet, usedSet, teamName) {
-      const available = roster.filter(p => !outSet.has(p.name) && !usedSet.has(p.name));
+      const notOut = roster.filter(p => !outSet.has(p.name) && !usedSet.has(p.name));
+      const hasStats = notOut.some(p => (p.appearances || 0) > 0);
+      const regulars = hasStats ? notOut.filter(p => (p.appearances || 0) >= 4) : notOut;
+      const available = regulars.length >= 4 ? regulars : notOut;
       if (!available.length) return `${teamName} Oyuncusu`;
-      // Savunma ve orta sahaya daha yüksek kart ağırlığı (Defans 4x, Orta Saha 3x, Forvet/Kaleci 1x)
+
       const weighted = [];
       available.forEach(p => {
         const pos = (p.position || "").toLowerCase();
@@ -1178,6 +1186,21 @@
       ]);
       simHomeRoster = hR;
       simAwayRoster = aR;
+
+      // Gerçek sakat / cezalı oyuncuları OTOMATİK olarak işaretle (kullanıcı uğraşmasın!)
+      hR.forEach(p => { if (p.injured) simHomeOut.add(p.name); });
+      aR.forEach(p => { if (p.injured) simAwayOut.add(p.name); });
+      if (m.id) {
+        try {
+          const lr = await fetch(`${API_BASE}/match-lineup?match_id=${encodeURIComponent(m.id)}&league=${encodeURIComponent(m.league || "")}&home=${encodeURIComponent(m.homeTeam.name)}&away=${encodeURIComponent(m.awayTeam.name)}`);
+          if (lr.ok) {
+            const ld = await lr.json();
+            (ld.homeInjuries || []).forEach(x => { if (x.name) simHomeOut.add(x.name); });
+            (ld.awayInjuries || []).forEach(x => { if (x.name) simAwayOut.add(x.name); });
+          }
+        } catch (_) {}
+      }
+
       renderSimMissingChips();
       runWebSimulation(false);
     }
