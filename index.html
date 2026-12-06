@@ -3849,10 +3849,36 @@
 
         const stats = data?.stats || [];
         const events = data?.events || [];
-        if (!stats.length && !events.length) {
-          body.innerHTML = `<div style="text-align:center; padding:30px; color:#9CA3AF;">Maç başladığında canlı şut, korner, topla oynama ve gol dakika akışı burada anlık görünecek.</div>`;
+        const critical = data?.criticalMoments || [];
+        const varCnt = data?.varCount || 0;
+        const woodCnt = data?.woodworkCount || 0;
+        const penCnt = data?.missedPenCount || 0;
+        if (!stats.length && !events.length && !critical.length) {
+          body.innerHTML = `<div style="text-align:center; padding:30px; color:#9CA3AF;">Maç başladığında canlı şut, korner, VAR, direkten dönen toplar ve gol akışı burada anlık görünecek.</div>`;
           return;
         }
+
+        const critHtml = `
+          <div style="margin-bottom:14px; padding:12px; border-radius:12px; background:linear-gradient(135deg, rgba(245,158,11,0.10), rgba(15,23,42,0.8)); border:1px solid rgba(245,158,11,0.32);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+              <strong style="font-size:12.5px; color:#FCD34D;">⚡ Maçın Kırılma Anları (VAR · Direk · Penaltı)</strong>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; font-size:11px; font-weight:800;">
+                <span style="padding:2px 8px; border-radius:999px; background:#15181F; border:1px solid #2B313F; color:${varCnt > 0 ? "#FCD34D" : "#9CA3AF"};">📺 VAR: ${varCnt}</span>
+                <span style="padding:2px 8px; border-radius:999px; background:#15181F; border:1px solid #2B313F; color:${woodCnt > 0 ? "#F87171" : "#9CA3AF"};">🥅 Direk: ${woodCnt}</span>
+                <span style="padding:2px 8px; border-radius:999px; background:#15181F; border:1px solid #2B313F; color:${penCnt > 0 ? "#60A5FA" : "#9CA3AF"};">🧤 Kaçan Pen: ${penCnt}</span>
+              </div>
+            </div>
+            ${critical.length ? critical.map(c => `
+              <div style="display:flex; align-items:flex-start; gap:8px; padding:6px 8px; border-radius:8px; background:#0C0E12; border:1px solid #232833; margin-top:5px; font-size:12px;">
+                <span style="font-weight:900; color:#FCD34D; min-width:34px;">${c.minute}</span>
+                <div style="flex:1;">
+                  <div style="font-weight:800; color:#FFFFFF;">${c.icon} ${c.label}</div>
+                  <div style="font-size:11px; color:#9CA3AF; margin-top:2px;">${c.detail}</div>
+                </div>
+              </div>
+            `).join("") : `<div style="font-size:11.5px; color:#9CA3AF;">Şu ana kadar hakem VAR incelemesi, direkten dönen top veya kaçan penaltı kaydı yok.</div>`}
+          </div>
+        `;
 
         const evHtml = events.length ? `
           <div style="margin-bottom:16px;">
@@ -3886,12 +3912,12 @@
           `;
         }).join("");
 
-        body.innerHTML = `${evHtml}${stHtml}`;
+        body.innerHTML = `${critHtml}${evHtml}${stHtml}`;
         return;
       }
 
       if (activeModalTab === "table") {
-        body.innerHTML = `<div style="text-align:center; padding:30px; color:#9CA3AF;">⏳ ${m.league} puan durumu yükleniyor...</div>`;
+        body.innerHTML = `<div style="text-align:center; padding:30px; color:#9CA3AF;">⏳ ${m.league} canlı puan durumu yükleniyor...</div>`;
         let rows = modalTableCache[m.league];
         if (!rows) {
           try {
@@ -3908,31 +3934,89 @@
           body.innerHTML = `<div style="text-align:center; padding:30px; color:#9CA3AF;">Bu lig için puan durumu şu an bulunamadı.</div>`;
           return;
         }
-        const hLow = m.homeTeam.name.toLowerCase();
-        const aLow = m.awayTeam.name.toLowerCase();
+
+        // 🔴 CANLI PUAN DURUMU HESAPLAMA (Oynanan tüm canlı maçların anlık skorunu tabloya uygular!)
+        const liveInLeague = allBulletinMatches.filter(x => x.league === m.league && x.status === "LIVE" && x.homeScore != null && x.awayScore != null);
+        const normName = (s) => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+        const teamMatch = (a, b) => {
+          const na = normName(a), nb = normName(b);
+          return na && nb && (na.includes(nb.slice(0, 5)) || nb.includes(na.slice(0, 5)));
+        };
+
+        const working = rows.map(r => ({ ...r, origRank: r.rank, liveDeltaPts: 0, isPlayingLive: false }));
+        if (liveInLeague.length) {
+          liveInLeague.forEach(lm => {
+            const hs = Number(lm.homeScore || 0);
+            const as = Number(lm.awayScore || 0);
+            const hRow = working.find(r => teamMatch(r.team, lm.homeTeam.name));
+            const aRow = working.find(r => teamMatch(r.team, lm.awayTeam.name));
+            if (hRow) {
+              const addPts = hs > as ? 3 : (hs === as ? 1 : 0);
+              hRow.played = (hRow.played || 0) + 1;
+              hRow.won = (hRow.won || 0) + (hs > as ? 1 : 0);
+              hRow.draw = (hRow.draw || 0) + (hs === as ? 1 : 0);
+              hRow.lost = (hRow.lost || 0) + (hs < as ? 1 : 0);
+              hRow.gd = (hRow.gd || 0) + (hs - as);
+              hRow.points = (hRow.points || 0) + addPts;
+              hRow.liveDeltaPts = addPts;
+              hRow.isPlayingLive = true;
+            }
+            if (aRow) {
+              const addPts = as > hs ? 3 : (as === hs ? 1 : 0);
+              aRow.played = (aRow.played || 0) + 1;
+              aRow.won = (aRow.won || 0) + (as > hs ? 1 : 0);
+              aRow.draw = (aRow.draw || 0) + (as === hs ? 1 : 0);
+              aRow.lost = (aRow.lost || 0) + (as < hs ? 1 : 0);
+              aRow.gd = (aRow.gd || 0) + (as - hs);
+              aRow.points = (aRow.points || 0) + addPts;
+              aRow.liveDeltaPts = addPts;
+              aRow.isPlayingLive = true;
+            }
+          });
+          working.sort((a, b) => (b.points - a.points) || (b.gd - a.gd) || (b.won - a.won));
+          working.forEach((r, idx) => { r.rank = idx + 1; });
+        }
+
+        const totalRows = working.length;
+        const liveBanner = liveInLeague.length ? `
+          <div style="margin-bottom:10px; padding:9px 12px; border-radius:10px; background:rgba(34,197,94,0.12); border:1px solid rgba(34,197,94,0.38); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; font-size:12px;">
+            <strong style="color:#4ADE80;">🔴 CANLI PUAN DURUMU AKTİF</strong>
+            <span style="color:#D1D5DB;">${m.league}'de oynanan ${liveInLeague.length} canlı maçın anlık skoru sıralamaya yansıtıldı.</span>
+          </div>
+        ` : "";
+
         body.innerHTML = `
+          ${liveBanner}
           <table class="md-career-tbl">
             <thead><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>AV</th><th>P</th></tr></thead>
             <tbody>
-              ${rows.map(r => {
-                const tLow = (r.team || "").toLowerCase();
-                const isMatchTeam = tLow.includes(hLow.slice(0, 5)) || hLow.includes(tLow.slice(0, 5))
-                  || tLow.includes(aLow.slice(0, 5)) || aLow.includes(tLow.slice(0, 5));
+              ${working.map(r => {
+                const isMatchTeam = teamMatch(r.team, m.homeTeam.name) || teamMatch(r.team, m.awayTeam.name);
+                const diff = (r.origRank || r.rank) - r.rank;
+                const moveHtml = diff > 0 ? `<span style="color:#4ADE80; font-size:10px; margin-left:3px;">▲${diff}</span>`
+                  : (diff < 0 ? `<span style="color:#F87171; font-size:10px; margin-left:3px;">▼${Math.abs(diff)}</span>` : "");
+                const liveTag = r.isPlayingLive ? `<span style="font-size:9.5px; color:#4ADE80; background:rgba(34,197,94,0.16); padding:1px 5px; border-radius:4px; margin-left:5px;">CANLI +${r.liveDeltaPts}</span>` : "";
+                const rankColor = r.rank <= 2 ? "#22C55E" : (r.rank <= 4 ? "#3B82F6" : (r.rank > totalRows - 3 ? "#EF4444" : "#9CA3AF"));
                 return `
                   <tr class="md-table-row ${isMatchTeam ? "highlight" : ""}">
-                    <td style="color:#9CA3AF;">${r.rank}</td>
-                    <td style="color:#FFFFFF;">${r.team}</td>
+                    <td style="color:${rankColor}; font-weight:900;">${r.rank}${moveHtml}</td>
+                    <td style="color:#FFFFFF; font-weight:${isMatchTeam ? "800" : "600"};">${r.team}${liveTag}</td>
                     <td>${r.played}</td>
                     <td>${r.won}</td>
                     <td>${r.draw}</td>
                     <td>${r.lost}</td>
-                    <td>${r.gd > 0 ? "+" + r.gd : r.gd}</td>
+                    <td style="color:${r.gd > 0 ? "#4ADE80" : (r.gd < 0 ? "#F87171" : "#9CA3AF")};">${r.gd > 0 ? "+" + r.gd : r.gd}</td>
                     <td style="color:#60A5FA; font-weight:900;">${r.points}</td>
                   </tr>
                 `;
               }).join("")}
             </tbody>
           </table>
+          <div class="legend-bar" style="margin-top:10px;">
+            <span><span class="legend-dot" style="background:#22C55E;"></span>1-2: Şampiyonlar Ligi</span>
+            <span><span class="legend-dot" style="background:#3B82F6;"></span>3-4: Avrupa / Konferans</span>
+            <span><span class="legend-dot" style="background:#EF4444;"></span>Son 3: Küme Düşme Hattı</span>
+          </div>
         `;
         return;
       }
