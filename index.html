@@ -498,6 +498,60 @@
     .view-pill.active { background: #2563EB; border-color: #3B82F6; color: #FFFFFF; }
     .view-pane { display: none; }
     .view-pane.active { display: block; }
+
+    /* 1. GÜNÜN AI FIRSAT ŞERİDİ (BÜLTEN ÜSTÜ) */
+    .radar-strip-wrap { margin-bottom: 14px; }
+    .radar-strip {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px;
+      scrollbar-width: thin; scrollbar-color: #2B313F transparent;
+    }
+    .radar-card {
+      min-width: 220px; max-width: 245px; flex-shrink: 0;
+      background: linear-gradient(135deg, #131C30 0%, #15181F 100%);
+      border: 1px solid rgba(59,130,246,0.38); border-radius: 13px;
+      padding: 11px 13px; cursor: pointer; transition: 0.15s;
+    }
+    .radar-card:hover { border-color: #60A5FA; transform: translateY(-2px); }
+    .radar-card-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 10.5px; font-weight: 800; color: #93C5FD; margin-bottom: 5px;
+    }
+    .radar-card-match {
+      font-size: 12.5px; font-weight: 800; color: #FFFFFF;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px;
+    }
+    .radar-card-foot {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+
+    /* 2. ŞAMPİYONLUK SİMÜLATÖRÜ */
+    .champ-row {
+      display: grid; grid-template-columns: 165px 1fr 78px; align-items: center;
+      gap: 10px; margin-bottom: 9px; font-size: 12.5px;
+    }
+    .champ-bar-track {
+      height: 12px; border-radius: 99px; background: #0C0E12; overflow: hidden;
+      border: 1px solid #232833;
+    }
+    .champ-bar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+
+    /* 3. CANLI MAÇ SOHBETİ (MODAL) */
+    .chat-list {
+      max-height: 310px; overflow-y: auto; display: flex; flex-direction: column;
+      gap: 8px; padding: 10px; background: #0C0E12; border: 1px solid #232A3A;
+      border-radius: 12px; margin-bottom: 10px;
+    }
+    .chat-msg {
+      background: #151B28; border: 1px solid #232A3A; border-radius: 10px;
+      padding: 8px 11px; font-size: 12.5px;
+    }
+    .chat-msg.mine { border-color: rgba(59,130,246,0.55); background: rgba(37,99,235,0.12); }
+    .chat-form { display: flex; gap: 8px; }
+    .chat-input {
+      flex: 1; background: #0C0E12; border: 1px solid #2B313F; color: #FFFFFF;
+      padding: 10px 12px; border-radius: 10px; font-size: 13px; outline: none;
+    }
+    .chat-input:focus { border-color: #3B82F6; }
   </style>
 </head>
 <body>
@@ -553,6 +607,14 @@
 
     <!-- 0. CANLI BÜLTEN & AI TAHMİN MERKEZİ (SAYFA AÇILIR AÇILMAZ GÖRÜNÜR) -->
     <section id="bulten" class="block" style="padding-top:10px;">
+      <!-- GÜNÜN EN YÜKSEK GÜVENLİ AI FIRSAT ŞERİDİ -->
+      <div id="bultenRadarWrap" class="radar-strip-wrap" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:12.5px; font-weight:900; color:#FFFFFF;">🔥 Günün Öne Çıkan AI Fırsatları</span>
+          <span style="font-size:11px; color:#9CA3AF;">Detay &amp; simülasyon için karta tıkla →</span>
+        </div>
+        <div id="bultenRadarStrip" class="radar-strip"></div>
+      </div>
       <div class="tool-box">
         <div class="bulten-top">
           <div class="day-tabs" id="bultenDayTabs"></div>
@@ -585,6 +647,21 @@
           <span id="standingsLeagueLabel" class="phone-pill">Süper Lig</span>
         </div>
         <div id="standingsLeaguePills" class="league-pills"></div>
+        <!-- 1.000x ŞAMPİYONLUK & DÜŞME HATTI SİMÜLATÖRÜ -->
+        <div id="champSimCard" style="display:none; margin-bottom:16px; padding:16px; border-radius:14px; background:linear-gradient(135deg, #121A2E 0%, #0D1119 100%); border:1px solid rgba(59,130,246,0.42);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+            <div>
+              <strong id="champSimTitle" style="font-size:14.5px; color:#FFFFFF;">🏆 1.000x Şampiyonluk Simülatörü</strong>
+              <div style="font-size:11.5px; color:#9CA3AF;">Güncel puan durumu &amp; averajla kalan haftalar 1.000 kez simüle edildi.</div>
+            </div>
+            <div style="display:flex; gap:7px; flex-wrap:wrap;">
+              <button type="button" class="mini-sim-btn" onclick="runChampionshipSim()">🔁 Tekrar 1.000x</button>
+              <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:11.5px;" onclick="downloadChampPng()">📸 Şampiyonluk PNG İndir</button>
+            </div>
+          </div>
+          <div id="champSimBars"></div>
+          <div id="champRelegationLine" style="margin-top:10px; padding-top:8px; border-top:1px dashed #232A3A; font-size:11.5px; color:#FCA5A5;"></div>
+        </div>
         <div id="standingsTableWrap" style="overflow-x:auto;">
           <div style="text-align:center; padding:26px; color:#9CA3AF; font-size:13px;">⏳ Puan durumu yükleniyor...</div>
         </div>
@@ -956,6 +1033,7 @@
         <button type="button" class="md-tab" data-tab="lineup">🏟️ Kadro &amp; Eksikler</button>
         <button type="button" class="md-tab" data-tab="stats">📊 İstatistik &amp; Olaylar</button>
         <button type="button" class="md-tab" data-tab="table">🏆 Puan Durumu</button>
+        <button type="button" class="md-tab" data-tab="chat">💬 Sohbet</button>
       </div>
       <div id="mdBody" class="md-body"></div>
     </div>
@@ -963,6 +1041,8 @@
 
   <script>
     const API_BASE = "https://yesil-oran-backend.onrender.com";
+    const SUPA_URL = "https://lhnfbovnjazxlrsyzezc.supabase.co";
+    const SUPA_KEY = "sb_publishable_UHdmVwKD9LAgMdaJ9TwpVg_yEopkycj";
 
     // ====== 1. CANLI ÖNİZLEME & MAÇ SİMÜLATÖRÜ ======
     let simMatches = [
@@ -1789,6 +1869,8 @@
       }
 
       const totalRows = rows.length;
+      window._lastStandingsRows = rows;
+      runChampionshipSim();
       wrap.innerHTML = `
         <table class="md-career-tbl">
           <thead>
@@ -1813,6 +1895,192 @@
           </tbody>
         </table>
       `;
+    }
+
+    let lastChampSimData = null;
+
+    function runChampionshipSim() {
+      const rows = window._lastStandingsRows || [];
+      const card = document.getElementById("champSimCard");
+      if (!card || rows.length < 6) {
+        if (card) card.style.display = "none";
+        return;
+      }
+      card.style.display = "block";
+      document.getElementById("champSimTitle").textContent = `🏆 ${activeStandingsLeague} · 1.000x Şampiyonluk Simülatörü`;
+
+      const totalTeams = rows.length;
+      const seasonGames = (totalTeams - 1) * 2;
+      const sims = 1000;
+      const titleWins = new Array(totalTeams).fill(0);
+      const top4Wins = new Array(totalTeams).fill(0);
+      const relCounts = new Array(totalTeams).fill(0);
+
+      // Takım başına güncel maç başı puan + averaj gücü
+      const teamProfiles = rows.map(r => {
+        const pl = Math.max(1, r.played || 1);
+        const ppg = (r.points || 0) / pl;
+        const gdPerGame = (r.gd || 0) / pl;
+        const rem = Math.max(1, seasonGames - (r.played || 0));
+        return { team: r.team, pts: r.points || 0, gd: r.gd || 0, ppg, gdPerGame, rem };
+      });
+
+      for (let s = 0; s < sims; s++) {
+        const simTable = teamProfiles.map((tp, idx) => {
+          // Kalan maçlar için normal dağılım yaklaşık gürültülü puan projeksiyonu
+          const expectedAdd = tp.rem * (tp.ppg * 0.78 + 1.38 * 0.22 + tp.gdPerGame * 0.08);
+          const noise = (Math.random() + Math.random() + Math.random() - 1.5) * Math.sqrt(tp.rem) * 1.65;
+          const finalPts = tp.pts + Math.max(0, Math.round(expectedAdd + noise));
+          const finalGd = tp.gd + Math.round((tp.gdPerGame * tp.rem * 0.7) + (Math.random() - 0.5) * 10);
+          return { idx, finalPts, finalGd };
+        });
+        simTable.sort((a, b) => (b.finalPts - a.finalPts) || (b.finalGd - a.finalGd));
+        titleWins[simTable[0].idx]++;
+        for (let k = 0; k < Math.min(4, totalTeams); k++) top4Wins[simTable[k].idx]++;
+        for (let k = Math.max(0, totalTeams - 3); k < totalTeams; k++) relCounts[simTable[k].idx]++;
+      }
+
+      const contenders = teamProfiles
+        .map((tp, i) => ({
+          team: tp.team,
+          pts: tp.pts,
+          titlePct: Math.round((titleWins[i] / sims) * 1000) / 10,
+          top4Pct: Math.round((top4Wins[i] / sims) * 100),
+          relPct: Math.round((relCounts[i] / sims) * 100),
+        }))
+        .sort((a, b) => b.titlePct - a.titlePct || b.pts - a.pts);
+
+      const top5 = contenders.slice(0, 5);
+      const colors = ["#3B82F6", "#22C55E", "#A855F7", "#F59E0B", "#06B6D4"];
+      document.getElementById("champSimBars").innerHTML = top5.map((c, idx) => `
+        <div class="champ-row">
+          <div style="font-weight:800; color:#FFFFFF; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            ${idx + 1}. ${c.team} <span style="color:#9CA3AF; font-size:11px;">(${c.pts}p)</span>
+          </div>
+          <div class="champ-bar-track">
+            <div class="champ-bar-fill" style="width:${Math.max(2, c.titlePct)}%; background:${colors[idx]};"></div>
+          </div>
+          <div style="text-align:right; font-weight:900; color:${colors[idx]};">%${c.titlePct.toFixed(1)}</div>
+        </div>
+      `).join("");
+
+      const relTop = [...contenders].sort((a, b) => b.relPct - a.relPct).slice(0, 3);
+      document.getElementById("champRelegationLine").innerHTML =
+        `🔻 <strong>Düşme Riski En Yüksek 3 Takım:</strong> ` +
+        relTop.map(r => `${r.team} (<strong>%${r.relPct}</strong>)`).join(" · ");
+
+      lastChampSimData = { league: activeStandingsLeague, top5, relTop };
+    }
+
+    function downloadChampPng() {
+      if (!lastChampSimData) runChampionshipSim();
+      if (!lastChampSimData) return;
+      const d = lastChampSimData;
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1080;
+      const ctx = canvas.getContext("2d");
+
+      const bg = ctx.createLinearGradient(0, 0, 1080, 1080);
+      bg.addColorStop(0, "#0A0F1D");
+      bg.addColorStop(1, "#111A2E");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1080, 1080);
+      ctx.fillStyle = "#2563EB";
+      ctx.fillRect(0, 0, 1080, 12);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#60A5FA";
+      ctx.font = "900 28px 'Segoe UI', sans-serif";
+      ctx.fillText("🏆 TAKTİKA AI • 1.000x ŞAMPİYONLUK SİMÜLATÖRÜ", 540, 100);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "900 48px 'Segoe UI', sans-serif";
+      ctx.fillText(d.league.toUpperCase(), 540, 165);
+      ctx.fillStyle = "#9CA3AF";
+      ctx.font = "700 22px 'Segoe UI', sans-serif";
+      ctx.fillText("Güncel puan durumu & kalan haftalar 1.000 kez simüle edildi", 540, 210);
+
+      const colors = ["#3B82F6", "#22C55E", "#A855F7", "#F59E0B", "#06B6D4"];
+      d.top5.forEach((c, i) => {
+        const y = 290 + i * 110;
+        ctx.fillStyle = "rgba(21,29,48,0.9)";
+        ctx.strokeStyle = "#243047";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(70, y - 34, 940, 86, 18);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#FFFFFF";
+        ctx.font = "900 28px 'Segoe UI', sans-serif";
+        ctx.fillText(`${i + 1}. ${c.team} (${c.pts}p)`, 100, y + 18);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = colors[i];
+        ctx.font = "900 32px 'Segoe UI', sans-serif";
+        ctx.fillText(`%${c.titlePct.toFixed(1)}`, 980, y + 19);
+
+        // Bar
+        ctx.fillStyle = "#0C0E12";
+        ctx.beginPath();
+        ctx.roundRect(100, y + 32, 880, 10, 6);
+        ctx.fill();
+        ctx.fillStyle = colors[i];
+        ctx.beginPath();
+        ctx.roundRect(100, y + 32, Math.max(18, (880 * Math.min(100, c.titlePct)) / 100), 10, 6);
+        ctx.fill();
+      });
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#FCA5A5";
+      ctx.font = "800 23px 'Segoe UI', sans-serif";
+      ctx.fillText("🔻 Düşme Riski: " + d.relTop.map(r => `${r.team} (%${r.relPct})`).join("  •  "), 540, 910);
+
+      ctx.fillStyle = "#60A5FA";
+      ctx.font = "900 28px 'Segoe UI', sans-serif";
+      ctx.fillText("taktikaai.com   •   𝕏 @taktikaapp", 540, 1015);
+
+      const link = document.createElement("a");
+      link.download = `taktika-sampiyonluk-${d.league.toLowerCase().replace(/[^a-z0-9]/g, "")}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function renderTopRadarStrip(allMatches) {
+      const wrap = document.getElementById("bultenRadarWrap");
+      const strip = document.getElementById("bultenRadarStrip");
+      if (!wrap || !strip) return;
+      const todayPrefix = getTrDatePrefix(0);
+      const upcoming = allMatches.filter(m =>
+        (m.status === "PRE" || m.status === "LIVE") &&
+        ((m.matchTime || "").startsWith(todayPrefix) || m.status === "LIVE")
+      );
+      if (!upcoming.length) { wrap.style.display = "none"; return; }
+
+      const ranked = upcoming
+        .map(m => ({ m, ai: computeWebAiTopPick(m) }))
+        .sort((a, b) => b.ai.top.prob - a.ai.top.prob)
+        .slice(0, 6);
+
+      wrap.style.display = "block";
+      strip.innerHTML = ranked.map(({ m, ai }) => {
+        const timeLbl = m.status === "LIVE" ? `🔴 ${m.liveClock || "CANLI"}` : ((m.matchTime || "").split(" ").pop() || "");
+        const safeId = (m.id || "").replace(/'/g, "");
+        return `
+          <div class="radar-card" onclick="openMatchDetailModal('${safeId}')">
+            <div class="radar-card-top">
+              <span>${m.league}</span>
+              <span>${timeLbl}</span>
+            </div>
+            <div class="radar-card-match">${m.homeTeam.name} - ${m.awayTeam.name}</div>
+            <div class="radar-card-foot">
+              <span class="ai-pick-pill" style="padding:3px 8px; font-size:11px; background:${ai.top.bg}; border-color:${ai.top.bd}; color:${ai.top.fg};">✦ ${ai.top.label}</span>
+              <span style="font-size:10.5px; color:#9CA3AF;">${ai.xgText}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     async function loadCalibrationBoard() {
@@ -2368,7 +2636,92 @@
             </tbody>
           </table>
         `;
+        return;
       }
+
+      if (activeModalTab === "chat") {
+        const savedNick = localStorage.getItem("taktika_web_nick") || ("Taraftar" + Math.floor(100 + Math.random() * 899));
+        localStorage.setItem("taktika_web_nick", savedNick);
+        body.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+            <div>
+              <strong style="font-size:13.5px; color:#FFFFFF;">💬 Canlı Maç Sohbeti (Web &amp; Mobil Ortak)</strong>
+              <div style="font-size:11px; color:#9CA3AF;">Takma adın: <strong style="color:#93C5FD;">${savedNick}</strong></div>
+            </div>
+            <button type="button" class="mini-sim-btn" onclick="renderModalTab()">↻ Yenile</button>
+          </div>
+          <div id="webChatList" class="chat-list">
+            <div style="text-align:center; padding:18px; color:#9CA3AF; font-size:12px;">⏳ Sohbet yükleniyor...</div>
+          </div>
+          <form class="chat-form" onsubmit="sendWebChatMessage(event)">
+            <input id="webChatInput" class="chat-input" type="text" maxlength="240" placeholder="Maç hakkında yorumunu yaz..." required />
+            <button type="submit" class="btn btn-primary" style="padding:9px 16px; font-size:12.5px;">Gönder</button>
+          </form>
+        `;
+        loadWebChatMessages(m.id, savedNick);
+      }
+    }
+
+    async function loadWebChatMessages(matchId, myNick) {
+      const listEl = document.getElementById("webChatList");
+      if (!listEl) return;
+      try {
+        const url = `${SUPA_URL}/rest/v1/match_chat_messages?match_id=eq.${encodeURIComponent(matchId)}&order=created_at.asc&limit=50`;
+        const res = await fetch(url, {
+          headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}` },
+        });
+        if (!res.ok) throw new Error();
+        const msgs = await res.json();
+        if (!msgs.length) {
+          listEl.innerHTML = `<div style="text-align:center; padding:18px; color:#9CA3AF; font-size:12px;">Henüz mesaj yok. İlk yorumu sen yaz! ⚽</div>`;
+          return;
+        }
+        listEl.innerHTML = msgs.map(msg => {
+          const uname = (msg.user_name || "Taraftar").replace(/</g, "&lt;");
+          const text = (msg.message || "").replace(/</g, "&lt;");
+          const tStr = msg.created_at ? new Date(msg.created_at).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" }) : "";
+          const isMine = msg.user_name === myNick;
+          return `
+            <div class="chat-msg ${isMine ? "mine" : ""}">
+              <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:3px;">
+                <strong style="color:${isMine ? "#60A5FA" : "#4ADE80"};">${uname}</strong>
+                <span style="color:#6B7280;">${tStr}</span>
+              </div>
+              <div style="color:#E5E7EB;">${text}</div>
+            </div>
+          `;
+        }).join("");
+        listEl.scrollTop = listEl.scrollHeight;
+      } catch (_) {
+        listEl.innerHTML = `<div style="text-align:center; padding:18px; color:#9CA3AF; font-size:12px;">Canlı sohbet bağlantısı bekleniyor, birazdan tekrar dene.</div>`;
+      }
+    }
+
+    async function sendWebChatMessage(ev) {
+      ev.preventDefault();
+      if (!activeModalMatch) return;
+      const inp = document.getElementById("webChatInput");
+      const msg = (inp?.value || "").trim();
+      if (!msg) return;
+      const nick = localStorage.getItem("taktika_web_nick") || "Taktika Taraftarı";
+      inp.value = "";
+      try {
+        await fetch(`${SUPA_URL}/rest/v1/match_chat_messages`, {
+          method: "POST",
+          headers: {
+            apikey: SUPA_KEY,
+            Authorization: `Bearer ${SUPA_KEY}`,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal",
+          },
+          body: JSON.stringify({
+            match_id: activeModalMatch.id,
+            user_name: nick,
+            message: msg,
+          }),
+        });
+        loadWebChatMessages(activeModalMatch.id, nick);
+      } catch (_) {}
     }
 
     function openMatchInSimulator(matchId) {
@@ -2522,6 +2875,7 @@
         if (!all.length) return;
 
         allBulletinMatches = all;
+        renderTopRadarStrip(all);
         renderBulletin();
         renderDynamicDailyCombos(all);
 
