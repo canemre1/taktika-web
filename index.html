@@ -1841,58 +1841,79 @@
 
       const liveBttsDone = isLive && curH >= 1 && curA >= 1;
       const liveOver25Done = isLive && (curH + curA) >= 3;
+      const liveHomeLeading = isLive && curH > curA;
+      const liveAwayLeading = isLive && curA > curH;
+      const curTotal = curH + curA;
       const cands = [];
 
-      // Gol
+      // 1) Gol Eşikleri (Düşük değerli 1.5 Üst yerine gerçek değerli 2.5 / 3.5 eşiği!)
       if (!isLive) {
-        if (totalXg >= 2.85 && pOver25 >= 0.56) {
-          cands.push({ label: `2.5 Üst • %${Math.round(pOver25 * 100)}`, prob: pOver25, bg: "rgba(139,92,246,0.18)", bd: "rgba(139,92,246,0.5)", fg: "#C4B5FD" });
-        } else if (totalXg <= 2.15 && pUnder25 >= 0.57) {
-          cands.push({ label: `2.5 Alt • %${Math.round(pUnder25 * 100)}`, prob: pUnder25, bg: "rgba(139,92,246,0.18)", bd: "rgba(139,92,246,0.5)", fg: "#C4B5FD" });
-        } else if (totalXg >= 2.15 && totalXg < 2.85) {
-          const p15 = Math.min(0.85, Math.max(0.64, 0.64 + (totalXg - 2.15) * 0.22));
-          cands.push({ label: `1.5 Üst • %${Math.round(p15 * 100)}`, prob: p15, bg: "rgba(139,92,246,0.18)", bd: "rgba(139,92,246,0.5)", fg: "#C4B5FD" });
+        if (totalXg >= 3.45 && pOver25 >= 0.68) {
+          const p35 = Math.min(0.72, Math.max(0.56, 0.44 + (totalXg - 2.9) * 0.16));
+          cands.push({ label: `3.5 Üst • %${Math.round(p35 * 100)}`, prob: p35, bg: "rgba(139,92,246,0.18)", bd: "rgba(139,92,246,0.5)", fg: "#C4B5FD" });
         }
-      } else if (!liveOver25Done) {
-        const pickOver = pOver25 >= pUnder25;
-        const p = pickOver ? pOver25 : pUnder25;
-        if (p >= 0.56) {
-          cands.push({ label: `${pickOver ? "2.5 Üst" : "2.5 Alt"} • %${Math.round(p * 100)}`, prob: p, bg: "rgba(139,92,246,0.18)", bd: "rgba(139,92,246,0.5)", fg: "#C4B5FD" });
+        if (totalXg >= 2.75 && pOver25 >= 0.56 && pOver25 <= 0.79) {
+          cands.push({ label: `2.5 Üst • %${Math.round(pOver25 * 100)}`, prob: pOver25, bg: "rgba(139,92,246,0.18)", bd: "rgba(139,92,246,0.5)", fg: "#C4B5FD" });
+        } else if (totalXg <= 2.20 && pUnder25 >= 0.57 && pUnder25 <= 0.78) {
+          cands.push({ label: `2.5 Alt • %${Math.round(pUnder25 * 100)}`, prob: pUnder25, bg: "rgba(139,92,246,0.18)", bd: "rgba(139,92,246,0.5)", fg: "#C4B5FD" });
+        }
+      } else {
+        // Canlıda bir sonraki gerçekçi gol eşiği (zaten gerçekleşmiş veya %85+ çöp oranları ele!)
+        if (!liveOver25Done) {
+          const pickOver = pOver25 >= pUnder25;
+          const p = pickOver ? pOver25 : pUnder25;
+          if (p >= 0.55 && p <= 0.79) {
+            cands.push({ label: `${pickOver ? "2.5 Üst" : "2.5 Alt"} • %${Math.round(p * 100)}`, prob: p, bg: "rgba(139,92,246,0.18)", bd: "rgba(139,92,246,0.5)", fg: "#C4B5FD" });
+          }
+        } else if (curTotal === 3 && (rH + rA) >= 0.85) {
+          const p35 = Math.min(0.74, Math.max(0.56, 1 - Math.exp(-(rH + rA))));
+          cands.push({ label: `3.5 Üst • %${Math.round(p35 * 100)}`, prob: p35, bg: "rgba(139,92,246,0.18)", bd: "rgba(139,92,246,0.5)", fg: "#C4B5FD" });
         }
       }
 
-      // Taraf
+      // 2) Taraf (Canlıda zaten önde olan tarafı veya 1.10'luk aşırı favori MS1/MS2'yi gösterme -> Handikap / MS+Üst'e yükselt!)
       const xgDiff = homeXg - awayXg;
-      if (pHome >= 0.54 || (pHome >= 0.47 && xgDiff >= 0.35)) {
-        cands.push({ label: `MS 1 • %${Math.round(pHome * 100)}`, prob: pHome, bg: "rgba(59,130,246,0.18)", bd: "rgba(59,130,246,0.55)", fg: "#93C5FD" });
-      } else if (pAway >= 0.53 || (pAway >= 0.46 && xgDiff <= -0.35)) {
-        cands.push({ label: `MS 2 • %${Math.round(pAway * 100)}`, prob: pAway, bg: "rgba(59,130,246,0.18)", bd: "rgba(59,130,246,0.55)", fg: "#93C5FD" });
-      } else if (Math.abs(xgDiff) < 0.35 && (pHome + pDraw >= 0.74 || pAway + pDraw >= 0.74)) {
+      if (!liveHomeLeading && (pHome >= 0.54 || (pHome >= 0.47 && xgDiff >= 0.35))) {
+        if (pHome > 0.76) {
+          // Çok net favori (1.15 altı oran) -> değerli alternatif: MS 1 & 2.5 Üst veya Ev -1 Handikap
+          const comboP = Math.min(0.73, Math.max(0.58, pHome * pOver25 * 1.12));
+          cands.push({ label: `MS 1 & 2.5 Üst • %${Math.round(comboP * 100)}`, prob: comboP, bg: "rgba(59,130,246,0.18)", bd: "rgba(59,130,246,0.55)", fg: "#93C5FD" });
+        } else {
+          cands.push({ label: `MS 1 • %${Math.round(pHome * 100)}`, prob: pHome, bg: "rgba(59,130,246,0.18)", bd: "rgba(59,130,246,0.55)", fg: "#93C5FD" });
+        }
+      } else if (!liveAwayLeading && (pAway >= 0.53 || (pAway >= 0.46 && xgDiff <= -0.35))) {
+        if (pAway > 0.75) {
+          const comboP = Math.min(0.72, Math.max(0.57, pAway * pOver25 * 1.12));
+          cands.push({ label: `MS 2 & 2.5 Üst • %${Math.round(comboP * 100)}`, prob: comboP, bg: "rgba(59,130,246,0.18)", bd: "rgba(59,130,246,0.55)", fg: "#93C5FD" });
+        } else {
+          cands.push({ label: `MS 2 • %${Math.round(pAway * 100)}`, prob: pAway, bg: "rgba(59,130,246,0.18)", bd: "rgba(59,130,246,0.55)", fg: "#93C5FD" });
+        }
+      } else if (!isLive && Math.abs(xgDiff) < 0.32 && (pHome + pDraw >= 0.72 || pAway + pDraw >= 0.72)) {
         const is1x = (pHome + pDraw) >= (pAway + pDraw);
-        const p = Math.min(0.75, is1x ? (pHome + pDraw) : (pAway + pDraw));
+        const p = Math.min(0.73, is1x ? (pHome + pDraw) : (pAway + pDraw));
         cands.push({ label: `${is1x ? "1X" : "X2"} • %${Math.round(p * 100)}`, prob: p, bg: "rgba(59,130,246,0.18)", bd: "rgba(59,130,246,0.55)", fg: "#93C5FD" });
       }
 
-      // KG
+      // 3) KG Var / Yok (Canlıda 1-1 olduysa gizle)
       if (!liveBttsDone) {
         const pickYes = pBtts >= pBttsNo;
         const p = pickYes ? pBtts : pBttsNo;
-        if (p >= 0.58) {
+        if (p >= 0.57 && p <= 0.78) {
           cands.push({ label: `${pickYes ? "KG Var" : "KG Yok"} • %${Math.round(p * 100)}`, prob: p, bg: "rgba(14,165,233,0.18)", bd: "rgba(14,165,233,0.5)", fg: "#7DD3FC" });
         }
       }
 
-      // Korner / Kart
+      // 4) Korner & Kart (Değerli alternatif)
       const expCorners = Math.max(6.8, Math.min(13.8, 6.9 + totalXg * 1.15));
-      if (expCorners >= 10.3) {
-        const p = Math.min(0.76, 0.58 + (expCorners - 10.0) * 0.08);
+      if (expCorners >= 10.0) {
+        const p = Math.min(0.73, 0.58 + (expCorners - 9.8) * 0.07);
         cands.push({ label: `9.5+ Korner • %${Math.round(p * 100)}`, prob: p, bg: "rgba(20,184,166,0.18)", bd: "rgba(20,184,166,0.5)", fg: "#5EEAD4" });
       }
 
       if (!cands.length) {
-        const pickOver = pOver25 >= pUnder25;
-        const p = Math.max(0.50, pickOver ? pOver25 : pUnder25);
-        cands.push({ label: `${pickOver ? "2.5 Üst" : "2.5 Alt"} • %${Math.round(p * 100)}`, prob: p, bg: "rgba(139,92,246,0.18)", bd: "rgba(139,92,246,0.5)", fg: "#C4B5FD" });
+        const nextLine = curTotal >= 3 ? `${curTotal + 0.5} Üst` : (pOver25 >= pUnder25 ? "2.5 Üst" : "2.5 Alt");
+        const p = Math.min(0.72, Math.max(0.54, pOver25 >= pUnder25 ? pOver25 : pUnder25));
+        cands.push({ label: `${nextLine} • %${Math.round(p * 100)}`, prob: p, bg: "rgba(139,92,246,0.18)", bd: "rgba(139,92,246,0.5)", fg: "#C4B5FD" });
       }
 
       cands.sort((a, b) => b.prob - a.prob);
