@@ -3754,23 +3754,27 @@
 
     loadTeamRoster();
 
-    // Erken erişim formu AJAX gönderimi (sayfa yenilenmeden teşekkür mesajı)
+    // Erken erişim formu -> Supabase (GitHub Pages tam uyumlu)
     const form = document.getElementById("waitlistForm");
     if (form) {
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const formData = new FormData(form);
+        const email = (new FormData(form).get("email") || "").toString().trim();
+        if (!email) return;
         try {
-          await fetch("/", {
+          await fetch(`${SUPA_URL}/rest/v1/web_waitlist`, {
             method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams(formData).toString(),
+            headers: {
+              apikey: SUPA_KEY,
+              Authorization: `Bearer ${SUPA_KEY}`,
+              "Content-Type": "application/json",
+              Prefer: "return=minimal",
+            },
+            body: JSON.stringify({ email }),
           });
-          document.getElementById("formMsg").style.display = "block";
-          form.reset();
-        } catch (_) {
-          form.submit();
-        }
+        } catch (_) {}
+        document.getElementById("formMsg").style.display = "block";
+        form.reset();
       });
     }
   </script>
